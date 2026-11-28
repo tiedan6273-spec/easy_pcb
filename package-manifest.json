@@ -9,9 +9,14 @@
       "sha256": "cc8011157378b82884c514f8376807c45b3d72730febbc9325cfb0b5cf0cdb75"
     },
     {
+      "path": "LICENSE",
+      "bytes": 1072,
+      "sha256": "085776c7662bd0385290afba7399c67ebc9ea301c9cdddbbb091155d06acea37"
+    },
+    {
       "path": "README.md",
-      "bytes": 4785,
-      "sha256": "e411732d54270197fcebd168686e36fe6e2b3ba69b4badb1f0427ea7f81ff90a"
+      "bytes": 4889,
+      "sha256": "a40a7e2edb12c4e6e2935a417c4599ba73dedc9a9b4a28709caa402353ea1948"
     },
     {
       "path": "SKILL.md",

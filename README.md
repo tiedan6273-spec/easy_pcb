@@ -18,6 +18,7 @@
 
 ```text
 easy_pcb/
+├── LICENSE                    # MIT 开源协议
 ├── README.md                  # 仓库说明
 ├── SKILL.md                   # Skill 主入口（name: pcb-design-workbench）
 ├── 安装与迁移.md               # Windows 完整安装、依赖配置与换机指南
@@ -73,7 +74,7 @@ node .\test\eda-smoke.mjs
 
 ## 上游项目与开源许可
 
-本工作台整合了以下开源项目（均保留原始许可文件与归属说明）：
+本仓库原创部分采用 [MIT License](LICENSE) 开源；随包整合的以下上游项目均保留原始许可文件与归属说明：
 
 - [low-power-iot-hardware-design](https://github.com/donghuixin/low-power-iot-hardware-design) — 低功耗/混合信号硬件资料、离线布局规划与验证页、嘉立创布线检查扩展（[MIT](hardware/upstream/LICENSE) / [Apache-2.0](hardware/upstream/eext/lpiot-routing-check/LICENSE)）
 - [easyeda-eprj3-skill](https://github.com/easyeda/easyeda-eprj3-skill) — 嘉立创原生工程生成器与模板（[MIT](eda/generator/LICENSE)）
