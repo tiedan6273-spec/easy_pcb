@@ -1,6 +1,6 @@
 {
   "name": "pcb-design-workbench",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "algorithm": "SHA-256",
   "files": [
     {
@@ -20,8 +20,8 @@
     },
     {
       "path": "SKILL.md",
-      "bytes": 3794,
-      "sha256": "5cc61f8ad3965d96c6030af2763cadd9860e592dca99beddd1b9434cc50b5c10"
+      "bytes": 3825,
+      "sha256": "1ea911701700796e39a8e4fdca66b0fb7784b112269084b50cc8616dbde5a5cd"
     },
     {
       "path": "agents/openai.yaml",
@@ -725,8 +725,8 @@
     },
     {
       "path": "eda/inspect_pours.py",
-      "bytes": 5290,
-      "sha256": "07076f65dc738d12e1acf61c7bdf5bccfbbd289318057fa8b189b09c8b913edb"
+      "bytes": 13103,
+      "sha256": "aff9b49529a26eac43ce4ae0635fd3cede0cd1d068f1464a914d52efb8f988cf"
     },
     {
       "path": "eda/install-api.ps1",
@@ -740,8 +740,8 @@
     },
     {
       "path": "eda/显示与连接排查.md",
-      "bytes": 4113,
-      "sha256": "cd9fd305f724fa523796c59f363bfd370eaca077855975f29da03dcfbf462c81"
+      "bytes": 5777,
+      "sha256": "f9cf4fe0adc7d7a14cc697abb366630c837244ce2879d27ecfd86f7348e444ce"
     },
     {
       "path": "hardware/GUIDE.md",
@@ -1521,7 +1521,7 @@
     {
       "path": "setup/release.py",
       "bytes": 2819,
-      "sha256": "5745334b038edd34293425a22d7ce27256cd030e8a4abf41e36dbede30784a88"
+      "sha256": "8466379c5d6959bfd8927c9fe9e75ba4b0a695203623a0e2244693f6478be0b6"
     },
     {
       "path": "setup/requirements.txt",
@@ -1704,6 +1704,11 @@
       "sha256": "192b86da9047b94c9684758c3b79e2445d7961390638ff175b15ab7fadfc1677"
     },
     {
+      "path": "test/inspect_pours_smoke.py",
+      "bytes": 2417,
+      "sha256": "19e80ab171b4743049953e49c9635df4265ac706fa514867a634c6ce9476ba33"
+    },
+    {
       "path": "test/review_smoke.py",
       "bytes": 3200,
       "sha256": "9ab9c02a6142761915830fd0d32928a909ea4f02652ab8ed5a77367b06d99701"
@@ -1721,7 +1726,7 @@
     {
       "path": "安装与迁移.md",
       "bytes": 8886,
-      "sha256": "bbb6a08cb630eefd22bb5348136b6199ffcdfc3c665e0b3438728627f142ce4f"
+      "sha256": "c6f6a37aaf0d73d470b3d3936f897ac79377708bb1dd68aeec0791ee6bf27e59"
     }
   ]
 }
