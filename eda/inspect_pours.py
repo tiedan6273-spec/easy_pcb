@@ -59,6 +59,8 @@ def board_records(data):
 def style_name(style):
     if isinstance(style, list):
         style = style[0] if style else None
+    elif isinstance(style, dict):
+        style = style.get("pourType")
     return str(style or "未知").upper()
 
 

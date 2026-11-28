@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = "pcb-design-workbench"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 MANIFEST = "package-manifest.json"
 SKIP_DIRS = {".git", ".venv", "__pycache__", ".pytest_cache", "node_modules"}
 SKIP_FILES = {".DS_Store", "Thumbs.db", ".env"}

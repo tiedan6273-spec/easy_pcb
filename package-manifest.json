@@ -1,6 +1,6 @@
 {
   "name": "pcb-design-workbench",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "algorithm": "SHA-256",
   "files": [
     {
@@ -20,8 +20,8 @@
     },
     {
       "path": "SKILL.md",
-      "bytes": 3825,
-      "sha256": "1ea911701700796e39a8e4fdca66b0fb7784b112269084b50cc8616dbde5a5cd"
+      "bytes": 5631,
+      "sha256": "c3b2ad070286de0880e14064e206ba4467989714552270ee315cd639235d46f2"
     },
     {
       "path": "agents/openai.yaml",
@@ -725,8 +725,8 @@
     },
     {
       "path": "eda/inspect_pours.py",
-      "bytes": 13103,
-      "sha256": "aff9b49529a26eac43ce4ae0635fd3cede0cd1d068f1464a914d52efb8f988cf"
+      "bytes": 13175,
+      "sha256": "e7623113fd0b68de3b6fb5d48807c47247be18ee16c6b1200e8674d03c12fb9e"
     },
     {
       "path": "eda/install-api.ps1",
@@ -739,14 +739,19 @@
       "sha256": "4811970a56ab12986e399c3336f35869624a3e58eee0dc1769eb9d732603f423"
     },
     {
+      "path": "eda/migrate_solid_pours.py",
+      "bytes": 3765,
+      "sha256": "3e56e4af49ccfafda074c6bc25e6fd3add44501ec556216717b5fb6ed6b3caa8"
+    },
+    {
       "path": "eda/显示与连接排查.md",
-      "bytes": 5777,
-      "sha256": "f9cf4fe0adc7d7a14cc697abb366630c837244ce2879d27ecfd86f7348e444ce"
+      "bytes": 7702,
+      "sha256": "ee72540520eef545f64e16d165c5bbca8c411ac61736aa1dcb8971b953b49cf0"
     },
     {
       "path": "hardware/GUIDE.md",
-      "bytes": 13421,
-      "sha256": "8969dfa6c8d0a7e5f29c00fc0c03dd31538fcb8d4a94d7160a8a8c29e7c0568d"
+      "bytes": 13628,
+      "sha256": "4c69fec24675a918aa0812c91ee2f9355b4529a71bac3b99fadef70eef1da1d7"
     },
     {
       "path": "hardware/board.py",
@@ -1521,7 +1526,7 @@
     {
       "path": "setup/release.py",
       "bytes": 2819,
-      "sha256": "8466379c5d6959bfd8927c9fe9e75ba4b0a695203623a0e2244693f6478be0b6"
+      "sha256": "4ab19aa2716881fde1294aa51028056b188ab87a2d4e4b1d7da38dc8888d945e"
     },
     {
       "path": "setup/requirements.txt",
@@ -1725,8 +1730,8 @@
     },
     {
       "path": "安装与迁移.md",
-      "bytes": 8886,
-      "sha256": "c6f6a37aaf0d73d470b3d3936f897ac79377708bb1dd68aeec0791ee6bf27e59"
+      "bytes": 8980,
+      "sha256": "33841857e696271cbb3d4a439243da9fe9aae97c7cec654f8e23fa649a2cf5f2"
     }
   ]
 }

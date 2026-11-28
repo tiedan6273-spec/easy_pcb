@@ -4,6 +4,8 @@
 
 ## 按问题选择能力
 
+下表和上游参考列出的维度供工程核查。先从工程取证，剩下影响决定的问题每轮最多问两个。见[工作台的逐阶段查漏规则](../SKILL.md#每个阶段主动查漏)。
+
 | 遇到的任务 | 查阅及执行入口 |
 |---|---|
 | 从需求定架构，选择芯片、无线制式、传感器位置 | [需求](upstream/references/01-requirements.md)、[无线选型](upstream/references/02-wireless-selection.md)、[传感器布置](upstream/references/03-sensor-placement.md)。拿接口、用电状态、待机时间、空间和资料版次逐项确认，[输入模板](upstream/assets/requirements-template.md)可直接复制。 |
