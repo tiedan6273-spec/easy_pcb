@@ -25,9 +25,9 @@ easy_pcb/
 ├── package-manifest.json      # 发布文件清单与 SHA-256 校验值
 ├── agents/                    # Agent 元数据配置
 ├── intake/                    # 设计输入与接口定案指南
-├── eda/                       # 嘉立创原生工程生成器（easyeda-eprj3）与 CLI/MCP 适配
-├── hardware/                  # 低功耗/混合信号参考资料、离线 2D/3D 布局验证页与布线检查扩展
-├── simulation/                # ngspice 参数化电路网表、铜阻/阻抗/批量扫描脚本与匿名示例
+├── eda/                       # 嘉立创原生工程生成器与 CLI/MCP 适配
+├── hardware/                  # 硬件设计参考资料、离线 2D/3D 布局验证页与布线检查扩展
+├── simulation/                # ngspice 参数化电路网表、铜阻/阻抗/批量扫描脚本与示例
 ├── review/                    # 网表逐脚比对与铜形接触/叠线检查脚本
 ├── setup/                     # 安装器（install.ps1）、环境体检（doctor.py）与打包脚本（release.py）
 └── test/                      # 匿名样板与核心冒烟测试套件
@@ -72,11 +72,6 @@ node .\test\eda-smoke.mjs
 
 详细依赖版本（嘉立创 EDA 专业版、Node.js、Python 3.12、ngspice 47 与布线检查扩展安装）请参见 [安装与迁移.md](安装与迁移.md)。
 
-## 上游项目与开源许可
+## 开源许可
 
-本仓库原创部分采用 [MIT License](LICENSE) 开源；随包整合的以下上游项目均保留原始许可文件与归属说明：
-
-- [low-power-iot-hardware-design](https://github.com/donghuixin/low-power-iot-hardware-design) — 低功耗/混合信号硬件资料、离线布局规划与验证页、嘉立创布线检查扩展（[MIT](hardware/upstream/LICENSE) / [Apache-2.0](hardware/upstream/eext/lpiot-routing-check/LICENSE)）
-- [easyeda-eprj3-skill](https://github.com/easyeda/easyeda-eprj3-skill) — 嘉立创原生工程生成器与模板（[MIT](eda/generator/LICENSE)）
-- [easyeda-api-skill](https://github.com/easyeda/easyeda-api-skill) — 嘉立创编辑器 Bridge / Run API Gateway 接入脚本
-- 随附前端与桥接依赖：[three.js](hardware/upstream/assets/layout-planner/vendor/three.LICENSE)、[ws](hardware/bridge/vendor/ws/LICENSE)
+本仓库采用 [MIT License](LICENSE) 开源；随附第三方组件保留其对应目录内的原始许可声明。
