@@ -10,6 +10,7 @@
 |---|---|
 | 从需求定架构，选择芯片、无线制式、传感器位置 | [需求](upstream/references/01-requirements.md)、[无线选型](upstream/references/02-wireless-selection.md)、[传感器布置](upstream/references/03-sensor-placement.md)。拿接口、用电状态、待机时间、空间和资料版次逐项确认，[输入模板](upstream/assets/requirements-template.md)可直接复制。 |
 | 原理图电气审查与绘制 | [信号可靠性](upstream/references/04-schematic-signals.md)、[电源架构](upstream/references/05-power-architecture.md)、[功耗预算](upstream/references/06-power-budget.md)、[图面](upstream/references/09-schematic-readability.md)、[嘉立创绘图执行](upstream/references/10-easyeda-execution.md)、[原生 MCP](upstream/references/11-eda-mcp-setup.md)。核对供电域、上电顺序、三态与反灌、开漏上拉、串联元件两端、图面标号和封装；使用工作台 EDA 模块进行生成和回读。 |
+| 在指定区域自动摆放主器件、比较关键回路 | [自主摆位](placement/GUIDE.md)可从待摆器件或已有板位开始，导出两组坐标，并按同一硬约束复核关键网络。 |
 | 规划双面摆件与装配 | [布局](upstream/references/07-layout.md)、[规划器](upstream/references/12-layout-planner.md)、[离线布局页面](upstream/assets/layout-planner.html)。先固定板框、孔、插座、操作面和模块外廓，再摆核心器件；去耦和匹配等周边件可跟随。2D、3D、旋转、翻面、撤销共用一份布局数据。可导出 JSON、位置 CSV、板框 DXF。 |
 | 对比电流、回流、EMI、平面模态和温度 | [布局布线验证](upstream/references/13-layout-verifier.md)、[离线验证器](upstream/assets/layout-verifier.html)。填写电源、负载、功耗和散热边界；有同版真实制造数据时，导入铜皮包。报告保留默认值、工况、模型与需实测项。 |
 | 约束布线、设规则、修几何 | [布线方法](upstream/references/14-routing-practice.md)、[板厂工艺](upstream/references/15-design-rules-and-process.md)、[约束与评分](upstream/references/16-routing-constraints.md)、[优先级与就近规则](upstream/references/17-routing-principles.md)、[布局回路与顺序](upstream/references/18-routing-philosophy.md)。用原生扩展或下文中立走线计划检查分支、转角、线宽、换层、回流、差分、过孔与绕行。上游经验阈值按本板手册、工艺和电气需要调整。 |

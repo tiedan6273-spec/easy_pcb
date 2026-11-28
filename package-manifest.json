@@ -1,6 +1,6 @@
 {
   "name": "pcb-design-workbench",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "algorithm": "SHA-256",
   "files": [
     {
@@ -15,13 +15,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 7402,
-      "sha256": "b3bfa0490a497b3a1acfc49d9f48fd61916785e88d4558d037bbddf1eb62d6de"
+      "bytes": 7618,
+      "sha256": "f7cd049425b3036e1d217c48f2a43e24c580554ebb3f5ad0df331f37f45389e6"
     },
     {
       "path": "SKILL.md",
-      "bytes": 5631,
-      "sha256": "c3b2ad070286de0880e14064e206ba4467989714552270ee315cd639235d46f2"
+      "bytes": 5910,
+      "sha256": "57d79e0a7d294a7b98e100eb10a07f40f93a99fc9cd2dfc4d01b2c023b2d22ca"
     },
     {
       "path": "agents/openai.yaml",
@@ -745,13 +745,13 @@
     },
     {
       "path": "eda/显示与连接排查.md",
-      "bytes": 7702,
-      "sha256": "ee72540520eef545f64e16d165c5bbca8c411ac61736aa1dcb8971b953b49cf0"
+      "bytes": 8339,
+      "sha256": "ad6ccd1d03f526544b8ac9ab6a1e43fad9046f2e066e0eb446303cf83777f23d"
     },
     {
       "path": "hardware/GUIDE.md",
-      "bytes": 13628,
-      "sha256": "4c69fec24675a918aa0812c91ee2f9355b4529a71bac3b99fadef70eef1da1d7"
+      "bytes": 13832,
+      "sha256": "fe423169f2b2cbaaeaba93a27ae2679dc65a176f931a99943bc7573201b9c569"
     },
     {
       "path": "hardware/board.py",
@@ -857,6 +857,31 @@
       "path": "hardware/bridge/vendor/ws/wrapper.mjs",
       "bytes": 554,
       "sha256": "fe154662301fd558f935f9c217fccbe7a7dac02ff39e648a000589403ff27c7f"
+    },
+    {
+      "path": "hardware/placement/GUIDE.md",
+      "bytes": 3617,
+      "sha256": "279b99de1b026aca8d4733b209e56a06a27dff80833945fb9198c3a59196953d"
+    },
+    {
+      "path": "hardware/placement/draw.py",
+      "bytes": 6255,
+      "sha256": "350bf82f9fa54a9c18e4e2e828c4739cee1602e268392c755b69c1c621936e3f"
+    },
+    {
+      "path": "hardware/placement/example.json",
+      "bytes": 1364,
+      "sha256": "e306def38609390d17a45a19eaba27ddd2c1e655b31e31c3f0be4d8b79339532"
+    },
+    {
+      "path": "hardware/placement/place.py",
+      "bytes": 9417,
+      "sha256": "d9cf6ec6c10ba37307df41dcc264aa7f8710673978dd0d738301c2a53a552d37"
+    },
+    {
+      "path": "hardware/placement/trial_loops.py",
+      "bytes": 8135,
+      "sha256": "691987a5838b08174b594ca582c7fe9841ab83ae3ec5db3a8ab3f1ed389cfd03"
     },
     {
       "path": "hardware/upstream-files.json",
@@ -1526,7 +1551,7 @@
     {
       "path": "setup/release.py",
       "bytes": 2819,
-      "sha256": "4ab19aa2716881fde1294aa51028056b188ab87a2d4e4b1d7da38dc8888d945e"
+      "sha256": "d9ca14eec0a643c2df84bd18eca5d7f9a22a589d55095c5baf5bc99d877f4bc0"
     },
     {
       "path": "setup/requirements.txt",
@@ -1714,6 +1739,11 @@
       "sha256": "19e80ab171b4743049953e49c9635df4265ac706fa514867a634c6ce9476ba33"
     },
     {
+      "path": "test/placement_smoke.py",
+      "bytes": 1172,
+      "sha256": "37e13372b4718da7f31ace7b60ecebd40ab023c815ecca44eff536ca40cd5ddb"
+    },
+    {
       "path": "test/review_smoke.py",
       "bytes": 3200,
       "sha256": "9ab9c02a6142761915830fd0d32928a909ea4f02652ab8ed5a77367b06d99701"
@@ -1730,8 +1760,8 @@
     },
     {
       "path": "安装与迁移.md",
-      "bytes": 8980,
-      "sha256": "33841857e696271cbb3d4a439243da9fe9aae97c7cec654f8e23fa649a2cf5f2"
+      "bytes": 9016,
+      "sha256": "e433703b7590467d542eaf7287a42dfc8bd98b2e3282ba6f78361a22ccb551ef"
     }
   ]
 }

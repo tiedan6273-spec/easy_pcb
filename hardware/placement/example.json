@@ -1,0 +1,31 @@
+{
+  "frame": "Top view, one assembly face, origin at lower left, millimetres",
+  "region": [0, 0, 24, 16],
+  "grid_mm": 0.5,
+  "gap_mm": 0.3,
+  "obstacles": [[10, 0, 13, 4], [3.4, 12.5, 4.6, 13.5], [18.4, 12.5, 19.6, 13.5]],
+  "parts": {
+    "C1": {
+      "bounds": [-1.4, -0.7, 1.4, 0.7],
+      "pads": {"1": [-0.9, 0, "VIN"], "2": [0.9, 0, "GND"]},
+      "pad_shapes": [["1", -0.9, 0, 0.7, 1, 0, "VIN"], ["2", 0.9, 0, 0.7, 1, 0, "GND"]]
+    },
+    "Q1": {
+      "bounds": [-1.6, -1.5, 1.6, 1.5],
+      "pads": {"D": [-1, 0, "VIN"], "S": [1, 0, "SW"], "G": [0, 1, "GH"]},
+      "pad_shapes": [["D", -1, 0, 0.6, 0.7, 0, "VIN"], ["S", 1, 0, 0.6, 0.7, 0, "SW"], ["G", 0, 1, 0.5, 0.5, 0, "GH"]]
+    },
+    "Q2": {
+      "bounds": [-1.6, -1.5, 1.6, 1.5],
+      "pads": {"D": [-1, 0, "SW"], "S": [1, 0, "GND"], "G": [0, 1, "GL"]},
+      "pad_shapes": [["D", -1, 0, 0.6, 0.7, 0, "SW"], ["S", 1, 0, 0.6, 0.7, 0, "GND"], ["G", 0, 1, 0.5, 0.5, 0, "GL"]]
+    }
+  },
+  "anchors": {"U1.H": [4, 13, "GH"], "U1.L": [19, 13, "GL"]},
+  "paths": [
+    {"name": "commutation", "group": "hot", "loop": true, "pins": ["C1.1", "Q1.D", "Q1.S", "Q2.D", "Q2.S", "C1.2"]},
+    {"name": "high gate", "group": "gate", "pins": ["U1.H", "Q1.G"]},
+    {"name": "low gate", "group": "gate", "pins": ["U1.L", "Q2.G"]}
+  ],
+  "profiles": {"A": {"hot": 5, "gate": 1}, "B": {"hot": 1, "gate": 5}}
+}
