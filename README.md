@@ -1,77 +1,152 @@
-# easy_pcb (`pcb-design-workbench`)
+# PCB Design Workbench
 
-面向 AI Agent 的**嘉立创 EDA 专业版（EasyEDA Pro）原理图与 PCB 设计工作台 Skill**，支持从需求澄清、原厂资料与器件选型、原生工程绘制与回读，到交互式 2D/3D 布局规划、布线规则检查、板后电路仿真/铜阻/阻抗计算以及打样交付前逐脚复核的完整硬件工作流。
+`pcb-design-workbench` 是一个面向 AI Agent 的硬件设计工作台 Skill。它把需求澄清、器件资料整理、原理图与 PCB 绘制、规则检查、板级计算和交付复核串成一条可追溯的工作流。
 
-## 核心能力
+它不是文档合集，也不是替代嘉立创 EDA 的自动设计器。AI Agent 负责理解目标、做设计判断和编排工具；随包脚本负责生成、回读、计算和检查；嘉立创 EDA 专业版负责原生工程编辑、官方器件库和最终客户端验证。
 
-| 模块 | 目录 / 入口 | 说明 |
-| :--- | :--- | :--- |
-| **技能入口** | [SKILL.md](SKILL.md) | Agent 触发描述、工作流总纲与各子模块路由 |
-| **设计输入** | [intake/GUIDE.md](intake/GUIDE.md) | 需求整理、引脚与电源树定案、接口及机械约束梳理 |
-| **嘉立创原生绘图** | [eda/GUIDE.md](eda/GUIDE.md) | 新建/编辑 `.eprj3` 工程、器件库查询、桌面 CLI/MCP 与通用 Bridge 接入 |
-| **硬件评审与布局布线** | [hardware/GUIDE.md](hardware/GUIDE.md) | 低功耗 IoT 与混合信号评审、离线 2D/3D 布局规划与验证页、嘉立创工艺档案与布线检查扩展 |
-| **电路仿真与板后计算** | [simulation/GUIDE.md](simulation/GUIDE.md) | ngspice 瞬态/交流/热/功率分配仿真、原生板直流铜阻提取、二维阻抗截面与铜片电阻求解 |
-| **板图复核与交付** | [review/GUIDE.md](review/GUIDE.md) | 原理图与 PCB 网表逐脚比对、同层叠线/端帽间隙检查、丝印与制造层复核 |
-| **安装与环境体检** | [安装与迁移.md](安装与迁移.md) · [setup/验证记录.md](setup/验证记录.md) | Windows 一键安装校验、Python/ngspice 探测与冒烟验证说明 |
+## 这个 Skill 能做什么
+
+| 用户目标 | Skill 会做什么 | 主要产出 |
+|---|---|---|
+| 把功能需求变成可执行设计输入 | 追问电源、接口、主控、引脚、机械边界和制造约束，整理电源树与器件清单 | 需求说明、引脚表、电源树、设计输入 |
+| 生成可编辑的原理图和 PCB | 根据显式布局布线生成或修改 EasyEDA Pro `.eprj3` 工程 | 原理图、PCB、符号/封装、构建报告 |
+| 修改已有板但尽量保留旧设计 | 先复制工程，再对指定器件、网络或区域做增量修改 | 新工程副本、修改记录、前后网表 |
+| 做布局规划和布线检查 | 使用离线 2D/3D 页面摆位，检查走线几何、回流、差分、去耦和布线优先级 | 布局方案、布线评分、问题坐标、修复预览 |
+| 检查设计是否连对、是否满足规则 | 执行格式、ERC、布局、DRC、设计意图和原理图↔PCB 网表检查 | 检查报告、错误码、修复建议 |
+| 分析板级电气和物理问题 | 计算负载阶跃、铜阻、压降、支路损耗、截面阻抗、面铜电阻、热、音频和供电分配 | 计算结果、波形、参数来源和模型范围 |
+| 打样前复核 | 对比两个网表，检查实际铜形、叠线、端帽间隙、丝印、板边和制造文件 | 差异清单、风险项、首件测试建议 |
+
+## 适合谁
+
+适合以下使用者：
+
+- 使用 AI Agent 辅助画板、改板和评审的硬件工程师；
+- 需要把需求、固件引脚、器件手册和 PCB 工程放在同一流程中管理的人；
+- 需要本地脚本完成网表比对、铜阻、阻抗、负载和热计算的人；
+- 需要在打样前获得可复核证据，而不只是“DRC 通过”的人。
+
+如果需求是完全离线、无桌面客户端、全自动完成 PCB 布局布线和制造签核，那么这个 Skill 不适用。
+
+## 需要提供什么
+
+根据任务不同，可能需要提供：
+
+- 产品功能、供电方式、对外接口和工作场景；
+- 主控或关键器件型号；
+- 固件引脚表、原理图、网络表或参考设计；
+- 器件数据手册和封装资料；
+- 已有 `.eprj3` 工程；
+- Gerber、IPC-D-356、板框和层叠文件；
+- 板厂工艺、铜厚、阻抗、电流和环境约束。
+
+信息不完整时，Skill 会先追问，不会静默假设电源、接口或引脚定义。
+
+## 会得到什么
+
+根据任务不同，可能包括：
+
+- 可重新打开和继续编辑的 `.eprj3` 工程；
+- 需求说明、器件清单、引脚表和电源树；
+- 构建报告、ERC/DRC/网表检查结果；
+- 布局规划、布线评分和问题定位；
+- 电压、电流、铜阻、阻抗、热或音频计算结果；
+- 原理图与 PCB 的逐脚差异清单；
+- 制造文件复核项和首件测试建议。
+
+所有结果都应标明使用的工程版本、输入文件和检查范围。
+
+## 它怎样工作
+
+```text
+用户目标与资料
+      ↓
+需求澄清与设计输入
+      ↓
+AI 完成器件、原理图和布局布线决策
+      ↓
+脚本生成 / 回读 EasyEDA Pro 工程
+      ↓
+本地规则检查 + 客户端原生检查
+      ↓
+板级计算与设计复核
+      ↓
+交付工程、报告和待确认项
+```
+
+关键原则：
+
+- **AI 做设计判断，脚本做确定性执行。**
+- **修改已有工程前先复制，保留未授权变化的器件和铜线。**
+- **保存并重新打开后，再从同一版本导出原理图和 PCB 网表。**
+- **本地检查通过不等于可以投产，最终仍需客户端 DRC 和制造文件复核。**
+
+## 一个典型例子
+
+用户可以这样说：
+
+> 做一块 USB 5V 供电、STM32 主控、I2C 温湿度传感器、两层板。请生成可编辑工程，完成布局布线，并给出 ERC、DRC、网表比对和电源压降结果。
+
+Skill 会：
+
+1. 确认主控型号、传感器、接口、板框和制造约束；
+2. 整理电源树、器件清单和引脚网络；
+3. 生成 EasyEDA Pro 工程；
+4. 放置器件并编写显式走线；
+5. 执行格式、ERC、布局、DRC、设计意图和网表检查；
+6. 根据实际铜线计算压降和损耗；
+7. 输出工程路径、检查报告、计算结果和仍需人工确认的项目。
+
+## 使用边界
+
+- 原生工程操作需要嘉立创 EDA 专业版桌面客户端。
+- 官方器件库和客户端自动化对客户端版本有要求，具体见安装指南。
+- Skill 不替用户决定未确认的引脚、供电边界、机械接口或安全相关参数。
+- 本地 DRC 是预检，不能替代客户端 DRC、叠层/阻抗验证和板厂工艺复核。
+- 仿真结果取决于输入模型；随包合成磁珠模型未经过厂商校准，不能直接作为厂商模型使用。
+- 布局布线可以由 AI 显式完成，也可以调用客户端自动布线，但最终结果必须复核。
+- 本地检查、网表一致或 DRC 通过，都不构成量产保证。
+
+## 快速开始
+
+```powershell
+git clone https://github.com/tiedan6273-spec/easy_pcb.git
+cd easy_pcb
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup\install.ps1
+```
+
+安装完成后，在支持 Agent Skills 的客户端中加载 `SKILL.md`，然后描述具体任务。例如：
+
+> 请使用 pcb-design-workbench 检查我现有的 PCB 工程，对比原理图和 PCB 网表，并列出所有引脚网络不一致、未连通网络和丝印风险。
+
+完整依赖、客户端版本和换机步骤见[安装与迁移指南](安装与迁移.md)。
+
+## 文档导航
+
+| 想做什么 | 阅读入口 |
+|---|---|
+| 安装、配置和第一次运行 | [安装与迁移](安装与迁移.md) |
+| 整理需求、引脚、电源和接口 | [设计输入](intake/GUIDE.md) |
+| 生成或修改 EasyEDA Pro 工程 | [嘉立创绘图](eda/GUIDE.md) |
+| 做布局规划、布线检查和硬件评审 | [硬件设计](hardware/GUIDE.md) |
+| 计算电源、铜阻、阻抗、热和音频 | [仿真与计算](simulation/GUIDE.md) |
+| 对比网表、检查铜形和准备交付 | [复核与交付](review/GUIDE.md) |
+| 查看 Agent 工作流 | [SKILL.md](SKILL.md) |
 
 ## 目录结构
 
 ```text
 easy_pcb/
-├── LICENSE                    # MIT 开源协议
-├── README.md                  # 仓库说明
-├── SKILL.md                   # Skill 主入口（name: pcb-design-workbench）
-├── 安装与迁移.md               # Windows 完整安装、依赖配置与换机指南
-├── package-manifest.json      # 发布文件清单与 SHA-256 校验值
-├── agents/                    # Agent 元数据配置
-├── intake/                    # 设计输入与接口定案指南
-├── eda/                       # 嘉立创原生工程生成器与 CLI/MCP 适配
-├── hardware/                  # 硬件设计参考资料、离线 2D/3D 布局验证页与布线检查扩展
-├── simulation/                # ngspice 参数化电路网表、铜阻/阻抗/批量扫描脚本与示例
-├── review/                    # 网表逐脚比对与铜形接触/叠线检查脚本
-├── setup/                     # 安装器（install.ps1）、环境体检（doctor.py）与打包脚本（release.py）
-└── test/                      # 匿名样板与核心冒烟测试套件
+├── SKILL.md                # AI Agent 技能入口
+├── 安装与迁移.md            # 安装、依赖和换机
+├── intake/                 # 需求与设计输入
+├── eda/                    # 嘉立创工程生成、编辑和连接
+├── hardware/               # 硬件评审、布局和布线工具
+├── simulation/             # 电路与板级计算
+├── review/                 # 网表、铜形和交付复核
+├── setup/                  # 安装、环境检查与发布
+└── test/                   # 样板和冒烟测试
 ```
 
-## 快速开始（Windows）
+## 许可
 
-### 1. 获取仓库
-
-```powershell
-git clone https://github.com/tiedan6273-spec/easy_pcb.git
-cd easy_pcb
-```
-
-### 2. 安装技能到本机 Agent 目录
-
-按 `package-manifest.json` 校验文件完整性后自动安装到 Codex 技能目录（默认 `%USERPROFILE%\.codex\skills\pcb-design-workbench`）：
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup\install.ps1
-```
-
-> 若在其他支持 Agent Skills 的客户端使用，也可将本仓库直接放到对应客户端的 `skills/` 目录中。
-
-### 3. 配置独立 Python 计算环境与工具探测
-
-```powershell
-$venvDir = Join-Path $env:LOCALAPPDATA 'pcb-design-workbench\venv'
-py -3.12 -m venv $venvDir
-$py = Join-Path $venvDir 'Scripts\python.exe'
-& $py -m pip install -r .\setup\requirements.txt
-& $py -X utf8 -B .\setup\doctor.py
-```
-
-### 4. 运行核心冒烟检查
-
-```powershell
-node .\test\eda-smoke.mjs
-& $py -X utf8 -B .\test\review_smoke.py
-& $py -X utf8 -B .\test\simulation_smoke.py
-```
-
-详细依赖版本（嘉立创 EDA 专业版、Node.js、Python 3.12、ngspice 47 与布线检查扩展安装）请参见 [安装与迁移.md](安装与迁移.md)。
-
-## 开源许可
-
-本仓库采用 [MIT License](LICENSE) 开源；随附第三方组件保留其对应目录内的原始许可声明。
+本仓库自编整合代码采用 [MIT License](LICENSE)。随附的上游生成器、布线扩展、网页库和第三方依赖保留各自目录中的许可与归属声明。
