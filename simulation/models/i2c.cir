@@ -1,0 +1,17 @@
+* Single open-drain bus, one equivalent pullup and total bus capacitance.
+.param vdd_v=3.3 pullup_ohm=4700 bus_f=75e-12 ron_ohm=15
+Vdd vdd 0 {vdd_v}
+Vcontrol ctl 0 PULSE(1 0 1u 1n 1n 30u 60u)
+.model od sw(Ron={ron_ohm} Roff=1e11 Vt=.5 Vh=.01)
+Rp vdd bus {pullup_ohm}
+Cl bus 0 {bus_f}
+Sd bus 0 ctl 0 od
+.control
+set wr_singlescale
+set wr_vecnames
+set numdgt=12
+tran 2n 12u
+wrdata wave.dat v(bus)
+quit
+.endc
+.end

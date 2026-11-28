@@ -1,0 +1,1697 @@
+{
+  "name": "pcb-design-workbench",
+  "version": "1.0.0",
+  "algorithm": "SHA-256",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 3592,
+      "sha256": "0edc81409365cc3e02eb937afec82ae7943268c270cba151dcd542c5502d581b"
+    },
+    {
+      "path": "agents/openai.yaml",
+      "bytes": 328,
+      "sha256": "7f95be67bb2a9f92ee8414dc15a2810236617d2f065fe13a4f38ea1efa14a282"
+    },
+    {
+      "path": "eda/GUIDE.md",
+      "bytes": 13425,
+      "sha256": "f0e2c8a5cf3db8b2ab3973a00f0120c5e858d765c34e48867749d168468ce485"
+    },
+    {
+      "path": "eda/cli-mcp.mjs",
+      "bytes": 4455,
+      "sha256": "1ddfaff57a35fd703a2f3336c99601fb55f2f632bc6cfa56c6b59b0c55899deb"
+    },
+    {
+      "path": "eda/generator/LICENSE",
+      "bytes": 1108,
+      "sha256": "93455da0b355e731cc6809b4d4f0b6c7fc3dece3470b52fb0b79f8bb094b2712"
+    },
+    {
+      "path": "eda/generator/README.md",
+      "bytes": 1848,
+      "sha256": "76fad72d0bd3184bcc288fd1e3aefff1f6b8a4c86245c5f62c6123d682d3118c"
+    },
+    {
+      "path": "eda/generator/UPSTREAM.md",
+      "bytes": 6898,
+      "sha256": "1cb2f52f3c665310237914a58843b69ed19ac816a94406422e11d4e591903fad"
+    },
+    {
+      "path": "eda/generator/docs/ai-layout.md",
+      "bytes": 7477,
+      "sha256": "213a8c14565ec0ac378635f8856ffef8138a142778dbc1fea73c642c74dfd946"
+    },
+    {
+      "path": "eda/generator/docs/build.md",
+      "bytes": 13702,
+      "sha256": "da4464400bb379e44550c7faec9ea0629155c4fc22bf100ff6a2c4dbf9ef5787"
+    },
+    {
+      "path": "eda/generator/docs/checks.md",
+      "bytes": 15550,
+      "sha256": "05770663aac19bb56c184ff1ea97ab4aa86b1d3944616757a6ebe2464fe5d00c"
+    },
+    {
+      "path": "eda/generator/docs/cli.md",
+      "bytes": 13719,
+      "sha256": "25a5918b06d6725e43d8918b651ecb4fbf655f84fbef91731802cbb4b1a1ec80"
+    },
+    {
+      "path": "eda/generator/docs/corpus.md",
+      "bytes": 11590,
+      "sha256": "97d150d5247558c485c87bc037b943a973a8a3fc70a28299e2f1795472f2e3c5"
+    },
+    {
+      "path": "eda/generator/docs/development.md",
+      "bytes": 12713,
+      "sha256": "dc15c3639680de0cea6fceaf3c1f7a908f7f26da136e2bf727ebeaf9392b2c50"
+    },
+    {
+      "path": "eda/generator/docs/footprint-evidence.md",
+      "bytes": 8141,
+      "sha256": "6bb7a0f97f79bb21434442dc9d745d5208f63b4546ec1b335b582a5c7cea7b5b"
+    },
+    {
+      "path": "eda/generator/docs/format-reference.md",
+      "bytes": 35896,
+      "sha256": "12ca0c802c2772d7814d293c2802f3123954638cbf7e1b67fab7bc62ddb4f077"
+    },
+    {
+      "path": "eda/generator/docs/intake.md",
+      "bytes": 7354,
+      "sha256": "c197671d46677843f5809a7ae40a4462cfa47f9727f80c1fb7a8e73017c39fef"
+    },
+    {
+      "path": "eda/generator/docs/workflow.md",
+      "bytes": 11487,
+      "sha256": "32e84e208ef83cc7bcb6f1322c8c63870a18291fa137074b162bf5c72e11c261"
+    },
+    {
+      "path": "eda/generator/eval/cases.json",
+      "bytes": 457,
+      "sha256": "d150e36336529c83afe976b28221ceeb6903408356dc703bed49850be7c3615a"
+    },
+    {
+      "path": "eda/generator/eval/history.jsonl",
+      "bytes": 257377,
+      "sha256": "9309686e34dc4d4dc738c174e2c338b232c394d06c9adffe657c652439e09c20"
+    },
+    {
+      "path": "eda/generator/package.json",
+      "bytes": 2046,
+      "sha256": "69d06e2f84fdd5b8674f9fcac7a64beee04b7980d39cf78241a505f8dac8889f"
+    },
+    {
+      "path": "eda/generator/recipe/buck-5v.json",
+      "bytes": 3708,
+      "sha256": "a8d7aa37f50513037b76ee258d1ef17c69b2a1b0a7966d6f28dbc0725181453f"
+    },
+    {
+      "path": "eda/generator/recipe/button-debounce.json",
+      "bytes": 2873,
+      "sha256": "ccca1e31f02251db1f4e803984b19045967d472a3cf1e1ec1cfbb9a3831287b0"
+    },
+    {
+      "path": "eda/generator/recipe/crystal.json",
+      "bytes": 3215,
+      "sha256": "034b2d51787dba93864150f093b6b7c4331df7e312a936f349917c98b5d4446b"
+    },
+    {
+      "path": "eda/generator/recipe/divider.json",
+      "bytes": 941,
+      "sha256": "b91eb6dd0013edfdf85b35a85dce60a96afd2a28311046a359f21291c737f594"
+    },
+    {
+      "path": "eda/generator/recipe/i2c-sensor.json",
+      "bytes": 3312,
+      "sha256": "9945dba46af8f569d5dcc5162d6f57f6e8b0edbe2598909d908126f5a064d369"
+    },
+    {
+      "path": "eda/generator/recipe/ldo-3v3.json",
+      "bytes": 2029,
+      "sha256": "99717870b1c08322ff228b8007a06799069cdc84ccda900b7053ae2d940d271c"
+    },
+    {
+      "path": "eda/generator/recipe/ldo-typed.json",
+      "bytes": 595,
+      "sha256": "64e641786912a6aa54c7626a58b25fd76c2086e83b79bc0525b4b7256dbd1953"
+    },
+    {
+      "path": "eda/generator/recipe/led-indicator.json",
+      "bytes": 1606,
+      "sha256": "a828325f598f6040e7176cd94b10fa2426e3114c24f07023f3feb97ab75b0f89"
+    },
+    {
+      "path": "eda/generator/recipe/mcu-min.json",
+      "bytes": 5739,
+      "sha256": "5d686a99caf209b8dd376a938bb30df3efe1fe178811148c2bfd3bdcc9623ad5"
+    },
+    {
+      "path": "eda/generator/recipe/mosfet-switch.json",
+      "bytes": 3355,
+      "sha256": "13ca79ffe334c1aa614f9786945d63154cf3eeb99cf7b4ea861d02694e22236e"
+    },
+    {
+      "path": "eda/generator/recipe/mounting-holes.json",
+      "bytes": 1649,
+      "sha256": "6a09d7f6fe938b0d71810507e6b259a6674111ee674c9d19591cede800aceed3"
+    },
+    {
+      "path": "eda/generator/recipe/npn-switch-typed.json",
+      "bytes": 2301,
+      "sha256": "f18ccdd1ea3ba2eaff2e86d306c1e5a53da46e4b8aea933ed237204a583af23d"
+    },
+    {
+      "path": "eda/generator/recipe/power-tree.json",
+      "bytes": 6497,
+      "sha256": "d9b1a5fd0ff0a90b40b8e2aa53a7b37c5c5693bdb3c925fb8bf57269fdb636c0"
+    },
+    {
+      "path": "eda/generator/recipe/rc-highpass.json",
+      "bytes": 2347,
+      "sha256": "db0ee28d744396762f92b62e59364d3ad93536afa670bc8a3e2d0ab87f38b390"
+    },
+    {
+      "path": "eda/generator/recipe/rc-lowpass.json",
+      "bytes": 2332,
+      "sha256": "8e6f6887a47ccf507237b496f1c3ead0fc393c3ae0ae851c76baabfcbcd02212"
+    },
+    {
+      "path": "eda/generator/recipe/rs485.json",
+      "bytes": 5649,
+      "sha256": "7565a46039c6de1f4cc0c54ec5f3896419bb414e28d445ef965c05d3fff4340a"
+    },
+    {
+      "path": "eda/generator/recipe/uart-bridge.json",
+      "bytes": 4025,
+      "sha256": "d5d9767d701601d573646089160809abcc9303634bd9c578fc66bdf66d2449d9"
+    },
+    {
+      "path": "eda/generator/recipe/usb-c-power.json",
+      "bytes": 2495,
+      "sha256": "5d5b0c3cce8e13bfaab54459709acc48563ecb92f76010143b566f1b353c5e05"
+    },
+    {
+      "path": "eda/generator/scripts/add-footprint.js",
+      "bytes": 4511,
+      "sha256": "0127ace2b10ddac56008f4e4f68860d53dfb950692f64d45f6ef482ada886ee2"
+    },
+    {
+      "path": "eda/generator/scripts/add-netlabel.js",
+      "bytes": 3617,
+      "sha256": "ba0b927c57b9eacf5573537bbd1da7b70023e12019a77665370a5b56a8072d19"
+    },
+    {
+      "path": "eda/generator/scripts/add-pcb-shape.js",
+      "bytes": 5122,
+      "sha256": "901072cb1f455542f7b27ecae43f7f1b79f7fa700c541f8a02a9ec514402d1d4"
+    },
+    {
+      "path": "eda/generator/scripts/add-pcb-text.js",
+      "bytes": 2501,
+      "sha256": "fb8fbd311e78bd6da756484527f3d7df6203798fb1874d06e89c2a46e9c0ce20"
+    },
+    {
+      "path": "eda/generator/scripts/add-region.js",
+      "bytes": 4070,
+      "sha256": "04d4f8b64784d6c754b85ad4ab09cb7dae58dffbd619feeccf4ed2909e1f7a5c"
+    },
+    {
+      "path": "eda/generator/scripts/add-shape.js",
+      "bytes": 5666,
+      "sha256": "22eb9306f4738765b174b6ac33e34a897c173a2c7b4c36d65508542ec44aa2b6"
+    },
+    {
+      "path": "eda/generator/scripts/add-symbol.js",
+      "bytes": 6619,
+      "sha256": "3c3916a845102d3434ed679dd2ad90edb65b774786170d597c26bdebea8f2189"
+    },
+    {
+      "path": "eda/generator/scripts/add-text.js",
+      "bytes": 2274,
+      "sha256": "ba537c040094f7879210f6f7cb7e24fc4f73de83daa8c23aedeb73d18af78016"
+    },
+    {
+      "path": "eda/generator/scripts/add-wire.js",
+      "bytes": 2345,
+      "sha256": "8a8703fa7bb3ca312bfb647df77802aa73b4b7fd41e1086162435e9f36e84feb"
+    },
+    {
+      "path": "eda/generator/scripts/autofix.js",
+      "bytes": 8751,
+      "sha256": "546ca19dc2d5f3b9b736716e8620f396f9b742067ab95817094ebf03e7a31ffd"
+    },
+    {
+      "path": "eda/generator/scripts/build.js",
+      "bytes": 59381,
+      "sha256": "c88efb93987fcd775e2cde4ff6fb25b2d0d8917bdebef456455385dc1c2c2029"
+    },
+    {
+      "path": "eda/generator/scripts/cleanup.js",
+      "bytes": 1399,
+      "sha256": "9467bc91ad1ca56aafde8f2a86ae12adf15217b8fe5998190eeb4b3a9aacaa8f"
+    },
+    {
+      "path": "eda/generator/scripts/depcheck.js",
+      "bytes": 9015,
+      "sha256": "eb0bba01a64ba451fd8552870593e2936dc405049128a362d730c68ed00d8f9a"
+    },
+    {
+      "path": "eda/generator/scripts/drc.js",
+      "bytes": 5401,
+      "sha256": "974e3569ee212fa77301f7825220fd4f3252f9ee69b6cbc65e4d0f520508f2be"
+    },
+    {
+      "path": "eda/generator/scripts/eda.js",
+      "bytes": 21966,
+      "sha256": "b29054cf797ed67ddc7a95bf485eff67cb09082e6f2bdfb2614d39823b0485d2"
+    },
+    {
+      "path": "eda/generator/scripts/erc.js",
+      "bytes": 2123,
+      "sha256": "25fefe76d71536c52fe8f2afd1c708610df113008d6f51e6072955580d4aeb32"
+    },
+    {
+      "path": "eda/generator/scripts/eval.js",
+      "bytes": 12764,
+      "sha256": "193ef1c3e0dc0232609ea5571a65e9baf3497019f5c019dc83081289bfa3ad42"
+    },
+    {
+      "path": "eda/generator/scripts/generate-footprint.js",
+      "bytes": 7043,
+      "sha256": "25a8f1450453440bbe9095f84e1face53bb5cea0883813a1cf33b7e0d396265c"
+    },
+    {
+      "path": "eda/generator/scripts/generate-symbol.js",
+      "bytes": 7706,
+      "sha256": "5814e22171628a305c00b3472e8461920701bf1b698e9fb558d37f4ea1f39aaa"
+    },
+    {
+      "path": "eda/generator/scripts/init.js",
+      "bytes": 2832,
+      "sha256": "6aadb922ca4eda16b4436365a506e88432d4b6ce7255fb28d8f6eee653eebd49"
+    },
+    {
+      "path": "eda/generator/scripts/intake.js",
+      "bytes": 6409,
+      "sha256": "f9fc5a9c4f0d353b65c25dc353fcbe45b567bb6e802cd7507c92f90f3ae383d6"
+    },
+    {
+      "path": "eda/generator/scripts/intent.js",
+      "bytes": 2121,
+      "sha256": "329625cb78d37e23fdb5ff81a39fac2e5a0cbba17c7cd479e3bef24be35f38c9"
+    },
+    {
+      "path": "eda/generator/scripts/lib/audit.js",
+      "bytes": 14445,
+      "sha256": "0da55dc9042643458ca9af74ad5cd2ec9cf1cff14e4bc84e498a81a229e9c3ca"
+    },
+    {
+      "path": "eda/generator/scripts/lib/authored-layout.js",
+      "bytes": 15738,
+      "sha256": "fb998d4eb7adcb1cd69fbc166170cb60d522320c279bd990531b6798daf77ac8"
+    },
+    {
+      "path": "eda/generator/scripts/lib/authoring.js",
+      "bytes": 10581,
+      "sha256": "33a552aecd4eed0c27c196ea5fbe1f3ebe388931c312f4fda75353af2e1fc4fd"
+    },
+    {
+      "path": "eda/generator/scripts/lib/cache.js",
+      "bytes": 2548,
+      "sha256": "68ab10a129a5dc85cd3bf63a6cb788051685cd7acb0f72b0881fa71d910e67a9"
+    },
+    {
+      "path": "eda/generator/scripts/lib/checks.js",
+      "bytes": 18105,
+      "sha256": "327aeba8bebe384f78bee471598ead8ab4c31c28ea88c24b7c705bb0b935a167"
+    },
+    {
+      "path": "eda/generator/scripts/lib/cli-lib.js",
+      "bytes": 30461,
+      "sha256": "5ec76f9c5e4b4cb1df2ac365fc8fce914c4b5c3b0246e66c31e43ba0bf11ffac"
+    },
+    {
+      "path": "eda/generator/scripts/lib/cli.js",
+      "bytes": 12230,
+      "sha256": "9bbc8e056c3ce676d2f40bab16e1c3ab64d389671d28cf650d4440efa6fea846"
+    },
+    {
+      "path": "eda/generator/scripts/lib/design.js",
+      "bytes": 21353,
+      "sha256": "f6791ce65e3eaa52eeecab978a34a3217dfab8bbf6ca62aa050cdde3fc407cea"
+    },
+    {
+      "path": "eda/generator/scripts/lib/drc.js",
+      "bytes": 33259,
+      "sha256": "025a662e2a18c9d540abee44d4ec1083ab1dded4eb543790a2faf85adefacccb"
+    },
+    {
+      "path": "eda/generator/scripts/lib/entries.js",
+      "bytes": 4268,
+      "sha256": "987fa1eff3668f34efe15c5b6af4530933c70548bd0907a7ff45f895a603d3fa"
+    },
+    {
+      "path": "eda/generator/scripts/lib/eprj3.js",
+      "bytes": 84755,
+      "sha256": "991e03f5ae759c6fac5e03da852d80a01598028236cf3c7e5b0d713a599c3a48"
+    },
+    {
+      "path": "eda/generator/scripts/lib/erc.js",
+      "bytes": 16476,
+      "sha256": "613f71d5fa42a342dc15561b40f17f167c5daa58c1bac90a5dbcd109c9ad485b"
+    },
+    {
+      "path": "eda/generator/scripts/lib/fp-auto.js",
+      "bytes": 16208,
+      "sha256": "146bce531346fe5a9e2743fca91eecc89ff532de066aec0e3bb42c98f0926c03"
+    },
+    {
+      "path": "eda/generator/scripts/lib/frame-a4.js",
+      "bytes": 64953,
+      "sha256": "283f406b755b7e70089fd0f05b8fac16c58d7ed5b2d9d0807add0ed9b032d7b6"
+    },
+    {
+      "path": "eda/generator/scripts/lib/geom.js",
+      "bytes": 6147,
+      "sha256": "aaa2908f63b7a9f64110b286aba1623f21ae15eddbbc55728de00dd1e956ef5a"
+    },
+    {
+      "path": "eda/generator/scripts/lib/intake.js",
+      "bytes": 27354,
+      "sha256": "cc062177f562fa1059dea1ea1cf572e14218b582c44296afe01f6748566b80c5"
+    },
+    {
+      "path": "eda/generator/scripts/lib/intent.js",
+      "bytes": 15480,
+      "sha256": "37553b377eca8871ac6409454390fd6e2334f77c0c5763d713372020ebe16b23"
+    },
+    {
+      "path": "eda/generator/scripts/lib/lint.js",
+      "bytes": 11725,
+      "sha256": "987bae4e4816925e3f0050fd4900ee2adc68c404026183d15981d1030ae32352"
+    },
+    {
+      "path": "eda/generator/scripts/lib/merge.js",
+      "bytes": 8289,
+      "sha256": "369319636bda2214a8623246c28f0e4f6aadf2880390faebcb9b4c64bd849cdf"
+    },
+    {
+      "path": "eda/generator/scripts/lib/netcheck.js",
+      "bytes": 5793,
+      "sha256": "6cd052a46e1d466c6db091f304b65bda7410430d5cf3d1601ad36125d8319151"
+    },
+    {
+      "path": "eda/generator/scripts/lib/netlist.js",
+      "bytes": 14042,
+      "sha256": "431d7a6e1d02658d85a4960086298e8baeda4e107a1f74fc5a49ebd398486939"
+    },
+    {
+      "path": "eda/generator/scripts/lib/parts.js",
+      "bytes": 30850,
+      "sha256": "f58b6b0eee6706c4c8cecb06093c8991b9121873dc1f25f34dd02c20f9fb8fb8"
+    },
+    {
+      "path": "eda/generator/scripts/lib/pcb-preamble.js",
+      "bytes": 38209,
+      "sha256": "3193a228a03c4899b494023f97154a222bdecd236d8334f3dbb13391a44f3448"
+    },
+    {
+      "path": "eda/generator/scripts/lib/pins.js",
+      "bytes": 3587,
+      "sha256": "299379b9973203a714053c1e9cf8ea3232797e625f04d9552f6f2ad26c4eae93"
+    },
+    {
+      "path": "eda/generator/scripts/lib/report.js",
+      "bytes": 23163,
+      "sha256": "bd16fb6505220274929454125840ce63870f6addc9950cbec3bfc42f4b10f567"
+    },
+    {
+      "path": "eda/generator/scripts/lib/select.js",
+      "bytes": 3841,
+      "sha256": "04390283e978aee262e9651aaa4ba084d474b34a6d7786b5af4222e997646a4c"
+    },
+    {
+      "path": "eda/generator/scripts/lib/spawn-capture.js",
+      "bytes": 1720,
+      "sha256": "ee4abe8924f9cf7de76be77d8a285c7efa229155287ba1ad8c30bc4be4e173cb"
+    },
+    {
+      "path": "eda/generator/scripts/lib/utils.js",
+      "bytes": 3868,
+      "sha256": "c0fad604a82a992cdd9c49d9ba3f16fdb838aa0bb24714acee48af7271e16ede"
+    },
+    {
+      "path": "eda/generator/scripts/lint-layout.js",
+      "bytes": 2170,
+      "sha256": "d2216d85fd1a90f377ff43e61c5e3562c73d8856fb4b31b738d6752b84d8876a"
+    },
+    {
+      "path": "eda/generator/scripts/load-library.js",
+      "bytes": 8183,
+      "sha256": "5b5c9ddea4c8e9b674ebc216ba0334e263bf25daa58a4e80eeac92fabd6497f2"
+    },
+    {
+      "path": "eda/generator/scripts/make-board.js",
+      "bytes": 5761,
+      "sha256": "1d45a7bc240baf4da30896f6fbeb5da8515ff6bc803b2a513e57f3bd8e45dbce"
+    },
+    {
+      "path": "eda/generator/scripts/netcheck.js",
+      "bytes": 2591,
+      "sha256": "0814f38ff88795abb3a354c1fe5ec48cdc7b6a06086c5376bb8f804ee3eab14b"
+    },
+    {
+      "path": "eda/generator/scripts/netlist.js",
+      "bytes": 5148,
+      "sha256": "8d0081bf26113a556dff32b4844ba9faaab66178b5ab967a4f57dada95975ef8"
+    },
+    {
+      "path": "eda/generator/scripts/open.js",
+      "bytes": 9762,
+      "sha256": "ac0cae808c01fe4b3264a003251088dde8a6e8fcdc2a17ac4c1b8b602e60c273"
+    },
+    {
+      "path": "eda/generator/scripts/pack.js",
+      "bytes": 1923,
+      "sha256": "069715c5a9427f5b29c9bd359821f737ec8166ba19f2ac7cae4388046a2c0332"
+    },
+    {
+      "path": "eda/generator/scripts/pins.js",
+      "bytes": 2821,
+      "sha256": "004938113951aed58df3daf662e0bb8d35487fa1d0241cb94e31f1acf16a3121"
+    },
+    {
+      "path": "eda/generator/scripts/recipe.js",
+      "bytes": 7995,
+      "sha256": "3bd78a055466a4b895ac1a1029a9b10015d34c0e095671601384136b126108f3"
+    },
+    {
+      "path": "eda/generator/scripts/report.js",
+      "bytes": 2972,
+      "sha256": "bc79832db60f108cbecc677f7105279750ec2ff88f43b8f5fe8bd715f8f4ec63"
+    },
+    {
+      "path": "eda/generator/scripts/set-refdes.js",
+      "bytes": 4330,
+      "sha256": "172d16446b2eb12deb3ed24508943f387562bfcca9222cec19aa0614c2a1ccd1"
+    },
+    {
+      "path": "eda/generator/scripts/tools/audit-format.js",
+      "bytes": 17149,
+      "sha256": "9859c23281ee1afed9f09ccdcd2ae62298ee1f2c5c4052e339e7085d429b2256"
+    },
+    {
+      "path": "eda/generator/scripts/tools/extract-example.js",
+      "bytes": 7363,
+      "sha256": "bfc8653a0ef3d576e5d30f7f03fb0974d8c6865588a71b88c0318f1f7ba123bb"
+    },
+    {
+      "path": "eda/generator/scripts/tools/split-elibu.js",
+      "bytes": 11160,
+      "sha256": "d7817ac370622cb76436de035ea052a34d34f9730ec717134419633b54634420"
+    },
+    {
+      "path": "eda/generator/scripts/validate.js",
+      "bytes": 2016,
+      "sha256": "a44d12f3cfc1672123bbfe55f09918bc1429d93ef0ad03ff86fdea1ad2a3c840"
+    },
+    {
+      "path": "eda/generator/templates/README.md",
+      "bytes": 4216,
+      "sha256": "677e78f56b92901a990a15f47f1019ac2e48f4a99532e4a5d3cbbd4843af6d3b"
+    },
+    {
+      "path": "eda/generator/templates/library/footprint/C0402.json",
+      "bytes": 9759,
+      "sha256": "99fdce81b499812892bf167bcb47f90fdc50780a27ebca9bbd2e8b4077c8b864"
+    },
+    {
+      "path": "eda/generator/templates/library/footprint/C0603.json",
+      "bytes": 13197,
+      "sha256": "6137faf3da8e4d7be83572ed8ec2f0dfdedf6a8beeb83f2b424fa1908c744466"
+    },
+    {
+      "path": "eda/generator/templates/library/footprint/L0402.json",
+      "bytes": 9759,
+      "sha256": "b31dcf38e3ef37a041925311e77f2a2dff6476c6475154a2868a1b4c727c4a75"
+    },
+    {
+      "path": "eda/generator/templates/library/footprint/L0603.json",
+      "bytes": 14184,
+      "sha256": "0bd594bce85e9aceb424ffb43ce8f6e8f204d7642a3ecfc0303d9dcc7983aab7"
+    },
+    {
+      "path": "eda/generator/templates/library/footprint/LED0603.json",
+      "bytes": 9860,
+      "sha256": "27f912417987a74faffcfd7966c645c9b01dcece7246a1202059e846893337f1"
+    },
+    {
+      "path": "eda/generator/templates/library/footprint/R0402.json",
+      "bytes": 9759,
+      "sha256": "fd3b06d53c9769b52546e52a7d851bbe4c642b0aff85e6f532c762c2a2b4463c"
+    },
+    {
+      "path": "eda/generator/templates/library/footprint/R0603.json",
+      "bytes": 13358,
+      "sha256": "71d175d0397a703889a5a6539844f397a087ad52bb92237d14f1c4690b9a2209"
+    },
+    {
+      "path": "eda/generator/templates/library/footprint/SMA.json",
+      "bytes": 14315,
+      "sha256": "80307f77c2c411ba4148346760ce8eda0658700be13c2a97ed2088cc7f511590"
+    },
+    {
+      "path": "eda/generator/templates/library/footprint/TP0.5.json",
+      "bytes": 42021,
+      "sha256": "0b7bcc06c0af80f3737f5ce639a7d72a046a8d85f7cd44c4e569bc7a60a6488e"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/5V.json",
+      "bytes": 5464,
+      "sha256": "5507d430d736a7ae55c0dd2a58dc13a87164bd31f779797f43a5d3b56131e97a"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/A3.json",
+      "bytes": 60626,
+      "sha256": "7ad88b366369e66d57a2b950659f3b478b0082ae72c19c2503bbdefcb2444fd1"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/A4.json",
+      "bytes": 61709,
+      "sha256": "10d0f080aa9bbf8bb8b3e644d0a07914e53b63181c5d1398c60a1855a1df579f"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/AGND.json",
+      "bytes": 5514,
+      "sha256": "0adee341dafcd761370b4a070062a70cd2a4d16840557de5d6abac371b4f09bb"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/CAP.json",
+      "bytes": 5992,
+      "sha256": "9d4c390f97390ea7addee3c28a89b2b5db40088df795bfdf302f931e44465b9b"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/DIFF_PAIR.json",
+      "bytes": 5633,
+      "sha256": "a5d67761f3481f3a2bc2365d1a7fd9c7130e025a5df4667147ee3c364c8a7abf"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/DIODE.json",
+      "bytes": 8619,
+      "sha256": "0f09fe79815e6b961a962035c89bcd93ad028c6f028d71db93a0599e33d2ea66"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/GND.json",
+      "bytes": 6381,
+      "sha256": "d2e17e74079e2ec1605dcd87a66cef04ebfe0c65a97d3818acb002a0ea14b3d4"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/IND.json",
+      "bytes": 9052,
+      "sha256": "385dc62f8140913b6489e4f26875aef8b4930608fa8d318d6294ff0e4fb3fe80"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/LED.json",
+      "bytes": 7312,
+      "sha256": "9d9384ab011e2df2f86af04e340d868daa05d0aea971fcebce4371f58a6d5984"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/OFFPAGE_BI.json",
+      "bytes": 6359,
+      "sha256": "8b19478db50d843f24c13154a7bc4ee911c4c497e58c2ccd81c65a79d6372052"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/OFFPAGE_IN.json",
+      "bytes": 5699,
+      "sha256": "b26e938ebfb0c89d9b3efd98e072e45ffcb262c88c6c0aff7bacc8c9a5a4961c"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/OFFPAGE_OUT.json",
+      "bytes": 5684,
+      "sha256": "fb25231b30caaacb8f9ba047927ed9512c40d6637a94b7971f3c8916760b2c39"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/PGND.json",
+      "bytes": 6608,
+      "sha256": "337d0da887bb0c1eb21f0b15442cbea977b874cc8ab6e849c785a2d4bda23c96"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/PORT_BI.json",
+      "bytes": 5421,
+      "sha256": "7ab23db716039658b5f66528e4df4c6c3d56a57cb0e058139bdfde4e6c2f5923"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/PORT_IN.json",
+      "bytes": 5968,
+      "sha256": "c2be001cdc11bf251753b42164f2f69b55be7ff9e367673df17a5451377fab58"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/PORT_OUT.json",
+      "bytes": 5393,
+      "sha256": "e5b687cdb64da5c918128591b0ee06b1f8e65302d5d782a56b060870a75c01f6"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/RES.json",
+      "bytes": 5042,
+      "sha256": "dfab325970d103001f7cc4613f6791234f0d4d76266e607189306408fb823018"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/SHORT.json",
+      "bytes": 6067,
+      "sha256": "f3ac254942658f03ef2966504a60490013ce61d2ca1e3205230d67cb1433c287"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/TEST_POINT.json",
+      "bytes": 4403,
+      "sha256": "c4f6511733a0662b032c5eec0ed24ed7d2dabb04ebea28309cb25338587b4f4f"
+    },
+    {
+      "path": "eda/generator/templates/library/symbol/VCC.json",
+      "bytes": 5473,
+      "sha256": "f0df5a44ed4e346b6a74f09ab8f5c393949aeb2d9c313a9b66daa9992882c491"
+    },
+    {
+      "path": "eda/generator/templates/panel.epan2",
+      "bytes": 524,
+      "sha256": "157e96419333554a209a3e8b5241ad5cf9d01109ef7b29f99dc46e218cb57412"
+    },
+    {
+      "path": "eda/generator/templates/pcb.epcb2",
+      "bytes": 30958,
+      "sha256": "fb3750fae6c529b6ee8683c398f96436f8b373bf2f3d5c7005da604a75a7bd82"
+    },
+    {
+      "path": "eda/generator/templates/project-index.eprj3",
+      "bytes": 1902,
+      "sha256": "e9cb4679d460322a2f23696cd1ae5d1c597ed7aef9f06137ef099c6e41d2b34e"
+    },
+    {
+      "path": "eda/generator/templates/schematic.ecfg",
+      "bytes": 756,
+      "sha256": "8a48a3f4699e5ec9bd4123ac86c458543b63d36224d5fc338f67d3ebb685b646"
+    },
+    {
+      "path": "eda/generator/templates/schematic.evar",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "eda/generator/templates/sheet.esch2",
+      "bytes": 65554,
+      "sha256": "262c5601cae8f8d147d7c73a69e89d45b1ca5d8e2059d3e6eff94a500641ca9e"
+    },
+    {
+      "path": "eda/install-api.ps1",
+      "bytes": 1747,
+      "sha256": "717380c59a7a11ea068a9c3d66934624070065b1cde1b95a2f3c986de1e4358c"
+    },
+    {
+      "path": "eda/library.mjs",
+      "bytes": 2655,
+      "sha256": "4811970a56ab12986e399c3336f35869624a3e58eee0dc1769eb9d732603f423"
+    },
+    {
+      "path": "hardware/GUIDE.md",
+      "bytes": 13422,
+      "sha256": "8d51074d5601074d7c71da1ae4c4ec5d1fbb29b20e47231eedf98cc89dcb3f4e"
+    },
+    {
+      "path": "hardware/board.py",
+      "bytes": 8498,
+      "sha256": "d9df65d0d969b07038cf93ebfb1faccf1862b5bd601a129962ae6a2211972274"
+    },
+    {
+      "path": "hardware/bridge/SOURCE.json",
+      "bytes": 578,
+      "sha256": "d0c3f37a105de4ee4736d4759f874cea5b012ebfab9a05d40d261c89ad4c49a1"
+    },
+    {
+      "path": "hardware/bridge/bridge.mjs",
+      "bytes": 8315,
+      "sha256": "186865bebcc320be81c22bd992d0719bbc3d3f01bd29c087ea014cbcc15f6ad0"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/LICENSE",
+      "bytes": 1183,
+      "sha256": "2b29dcfe0d6471f7e8c92c5fb38c9f93edee10330937055440192f1832b1ecef"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/browser.js",
+      "bytes": 176,
+      "sha256": "010da44addea1d88b2b732540c3f1fd0cbcb28926b96623d4c64222e0ead2d0e"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/index.js",
+      "bytes": 796,
+      "sha256": "924564d5be26d59b9682c4263f68320e48dde7240bd2d1ad17ec305537429dd2"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/lib/buffer-util.js",
+      "bytes": 3056,
+      "sha256": "8b0a45739132f82e25ea13163780abf547ccfe989267f3eb7abb475beec92da3"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/lib/constants.js",
+      "bytes": 503,
+      "sha256": "391e823142b8b370e55a2fd32b022deaf03b8415c56000009674ebc86a0b4f86"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/lib/event-target.js",
+      "bytes": 7321,
+      "sha256": "c45d3c6e12d170c860c0c3f1a050aa0f864d9806632b609a1e607d675aba128c"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/lib/extension.js",
+      "bytes": 6183,
+      "sha256": "852564f0f6b460287043803eae732666fb5610f676874354fc89f06aa4e986ed"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/lib/limiter.js",
+      "bytes": 1034,
+      "sha256": "e0469d4b83f6ba764b15f80e1766b75c136fbff68f048f4c050f0b1c7f065f69"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/lib/permessage-deflate.js",
+      "bytes": 14532,
+      "sha256": "02c31796f0132a335d4efe7b7adcebadbb69543a1ce65ae04aaccc3530e27ab9"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/lib/receiver.js",
+      "bytes": 17439,
+      "sha256": "a6ada33c9a2d54eaf595824b821ea89ca2c6395f89aa06755c52142148274884"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/lib/sender.js",
+      "bytes": 16886,
+      "sha256": "d0791d30c3defd44dcabbddb879a901c757993fea2c00a7ffea01d53b23b4b77"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/lib/stream.js",
+      "bytes": 4204,
+      "sha256": "a56fcb6e2b152097ee820b6f5410b1f71e59819b45d08d9f8bda588fe39070ec"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/lib/subprotocol.js",
+      "bytes": 1498,
+      "sha256": "be3f6323d6f549568577dcba9004c1479d95c65a7abb0fe0c582875b9fac0b7c"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/lib/validation.js",
+      "bytes": 3903,
+      "sha256": "41ce8e83d0d434132e1704895fedb91f6703a701b42d91c80954ab29b2845593"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/lib/websocket-server.js",
+      "bytes": 17022,
+      "sha256": "6d8dd89a841748c80445fd5fcdb5ba8005369b53cc3525135e11304c8b9c55e5"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/lib/websocket.js",
+      "bytes": 37367,
+      "sha256": "de5add831db49e159d3ee0adb1c5e042eba3af13166374c5584f4fc520d1e734"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/package.json",
+      "bytes": 1829,
+      "sha256": "5d9fcf3bb6aaa7c789b4a020b79e208e76fbc32b1989caf2c275db8cb04329de"
+    },
+    {
+      "path": "hardware/bridge/vendor/ws/wrapper.mjs",
+      "bytes": 554,
+      "sha256": "fe154662301fd558f935f9c217fccbe7a7dac02ff39e648a000589403ff27c7f"
+    },
+    {
+      "path": "hardware/upstream-files.json",
+      "bytes": 14577,
+      "sha256": "36eab84ce87f94d3a7288b62c710977052ed6d4863add81aacfc599b68c8ff03"
+    },
+    {
+      "path": "hardware/upstream/LICENSE",
+      "bytes": 1076,
+      "sha256": "809ad6739bec8769349122e7ce261f5f5da34f2db27033828ecbb83d8c04df71"
+    },
+    {
+      "path": "hardware/upstream/UPSTREAM.md",
+      "bytes": 35292,
+      "sha256": "8a5eb91b7d61a7661879807efc8ff79ce10dde935f982c5d8786ee1b1bf85ba0"
+    },
+    {
+      "path": "hardware/upstream/assets/fab-profiles/jlcpcb.json",
+      "bytes": 8084,
+      "sha256": "84089b227d4bd6644d000a5262a54a5e65ebb1e0aac642cb78cbdf3843f3292f"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner.html",
+      "bytes": 1048873,
+      "sha256": "26bd9f8c6c14a4ada06391787788d7eeee60d4647267d1a0f801acd589be357f"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/index.html",
+      "bytes": 9835,
+      "sha256": "e8484511e847e2f1349ea44c7302f1a09fb856feec460470875bb8d2d839bce7"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/js/app.js",
+      "bytes": 18704,
+      "sha256": "ca70de8de7d212b5e043a687ae3ded187b9134c931eadd6db33c5950dedeedae"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/js/engine.js",
+      "bytes": 4233,
+      "sha256": "47edc0d79936f16c43bc26c7622b2aa1216e029ce0463193df9b68d957e6a639"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/js/geometry.js",
+      "bytes": 11722,
+      "sha256": "9f71cf70ddaec4d7aa478a25a050021fbfebabe807169c9ca5d51746f9b21444"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/js/interaction.js",
+      "bytes": 21886,
+      "sha256": "1df0dee7728410a3c61875ce97ef6bf4ec7e86843a0307d3af4b3f7c0be89498"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/js/main.js",
+      "bytes": 1696,
+      "sha256": "eea52ccab680bff05792293968ef423b4cbfddbc1230ffdee7f1652ccc4e25be"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/js/metrics.js",
+      "bytes": 21367,
+      "sha256": "f52063a4cb939c0b934ffe7f8ac82f27eb3309752554001d16d6d65ff0f47824"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/js/model.js",
+      "bytes": 37190,
+      "sha256": "6013ca3c9da6e13637a3e9f79c8bd245dec96166272db30c15655eb71f735c5e"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/js/motion.js",
+      "bytes": 2154,
+      "sha256": "4bc51120cf726048b8f2ca002d94a0b9912fd0b561437bf56dcdefcbb63ea9a3"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/js/render2d.js",
+      "bytes": 45781,
+      "sha256": "aa63ebc4f60e3608eb63f1a02997f9d5e74e439af967ffe0cc2a7958b0953834"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/js/render3d.js",
+      "bytes": 39047,
+      "sha256": "cbd0ef0c61ac2337cdbbd81c978d98c6514e7e0c3155824773d0c2baf97f6cfe"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/js/rules.js",
+      "bytes": 17900,
+      "sha256": "e507055238a1d91b8e522dbd64404ba0f6529d41f2cefcd092ad3570b1044a3c"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/js/satellites.js",
+      "bytes": 24909,
+      "sha256": "fc0a71845a42253ad50b48f389d23ee42a6d6746b7b88f426f594a983310a93e"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/js/strings.js",
+      "bytes": 15797,
+      "sha256": "bc4c0e44bc48df95922348731fef85c6e4f1a4d369b743be0299a26f4dc889d7"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/js/ui.js",
+      "bytes": 54998,
+      "sha256": "6969bc07c669db57115271375336d0b6d7e2fa2ee420c03c27c149b56a89b486"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/src/style.css",
+      "bytes": 23639,
+      "sha256": "3438ff52c9ffa97cb81c3cd56e4f53986c82ca53c78a5974c1a8eaeb343af78b"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/vendor/README.txt",
+      "bytes": 91,
+      "sha256": "c8c2c48b673e9c14882f1b52016b611007a785846810751d7e6044cb5f1e0184"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/vendor/three.LICENSE",
+      "bytes": 1081,
+      "sha256": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-planner/vendor/three.module.min.js",
+      "bytes": 691648,
+      "sha256": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-project-example.json",
+      "bytes": 6308,
+      "sha256": "7f669619ed83b468a4f7989b7613e615058126113f13ff04ea5b84a76896e43b"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier.html",
+      "bytes": 987863,
+      "sha256": "fc5e3ecfb02ba8686ed8abde1120ee81746f2217dfbce253e3bc1a33d1e13c71"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/index.html",
+      "bytes": 3346,
+      "sha256": "a33c9b2d246a49c1d7f744f46c5f3a7e20f9f9249b1a96ee545034998ab9363a"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/analysis.js",
+      "bytes": 6023,
+      "sha256": "0a899892d0f28605846b6ec945c52750be006ff23c8d0d2a2d7e61d1cc135d40"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/app.js",
+      "bytes": 38046,
+      "sha256": "df6da714895cf1a208c8b525abfca5c6f1485b3c18ee84e0d95a770f61cd0461"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/client.js",
+      "bytes": 1880,
+      "sha256": "90ea93f6732af7b5cff7233167c88b486126b82c17a7e9b1660b81b401157af2"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/constants.js",
+      "bytes": 1977,
+      "sha256": "f96bdb81ad14d2df91d0b550a46d712bdc028136f0f282f95911207aea787bac"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/copper.js",
+      "bytes": 24916,
+      "sha256": "7ae9f91b2825413312f09631657ddb6c9c6d18c82423d21feb81e1e2026b49c4"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/current.js",
+      "bytes": 16431,
+      "sha256": "54ebade49cf2fb265216a26714f7faef8e36e00e51e222e8cb2593cbe222131a"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/emi.js",
+      "bytes": 10158,
+      "sha256": "6569aae2d0c9190e17d5c8882522401c0ea80da40e8bd785cc61509282eb1de7"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/main.js",
+      "bytes": 834,
+      "sha256": "d6a5288f19a9b45827480cade46de1ba1dd80a9dee38180f938ec312f73eb837"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/particles.js",
+      "bytes": 8470,
+      "sha256": "b56c37e1064c6423b7f267369e6c5d451a48d4b0b83489ffe599facd574e2ed5"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/render.js",
+      "bytes": 15904,
+      "sha256": "b5283cd2bbaa04193ddbfc5ec3cde7d441e10655ada9d8d05741e7b646ca294b"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/routes.js",
+      "bytes": 7994,
+      "sha256": "5834fe4d0092ef7a7a81fc562473732baa4fc785ed392b1e4449e1c153337ea3"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/solver.js",
+      "bytes": 18102,
+      "sha256": "03febdf8b0f8042bb7ac112fb23234fed922331f6d4f4aa97dab6d2b69ebd7be"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/thermal.js",
+      "bytes": 6784,
+      "sha256": "230c0b38091d750785393776b9fc094ff63223abeb54ff08b3f8fe9f662ce52c"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/view3d.js",
+      "bytes": 29639,
+      "sha256": "74aedf98971631e28d47a6d644b68a47ab0c601b8bc2fdb2dd4e511ea68e201b"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/vmodel.js",
+      "bytes": 13646,
+      "sha256": "b417f387a074cf0871169df481f33b604e347cc6e1c46856fd9f2c0afb6579bc"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/vrules.js",
+      "bytes": 3956,
+      "sha256": "341c25f49c63834615148478d1009b9d8e769948a8631c992f961fb0f318f735"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/js/worker.js",
+      "bytes": 802,
+      "sha256": "628bcd011a9cef7d22b671f84d93a905b6075095f488ca047c85691fca96d74c"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verifier/src/style.css",
+      "bytes": 9005,
+      "sha256": "9061a997e09101003154ceb307ce5eec8bfd11ff5fcc989d37bf771dce25aa8c"
+    },
+    {
+      "path": "hardware/upstream/assets/layout-verify-example.json",
+      "bytes": 17504,
+      "sha256": "f8946108b1f5da99419a599a5a95408843cd85634fc27abe59c6722da166f34c"
+    },
+    {
+      "path": "hardware/upstream/assets/power-budget-example.json",
+      "bytes": 1454,
+      "sha256": "05fb389420ceb68f5dd0eaf9bf2ec031c222b1b1ec166e75c26c3900b3dff88d"
+    },
+    {
+      "path": "hardware/upstream/assets/requirements-template.md",
+      "bytes": 2267,
+      "sha256": "768e785a55a5bafdaeab981de510ac80b0c92aba4f1df864fb5d0b23022edda0"
+    },
+    {
+      "path": "hardware/upstream/assets/routing/constraints-example.json",
+      "bytes": 3836,
+      "sha256": "8d763c84fcd557cd3e8442fd28cc6339c9ef55173de514614db4181aa464be20"
+    },
+    {
+      "path": "hardware/upstream/assets/routing/constraints.schema.json",
+      "bytes": 6338,
+      "sha256": "58956d5b9a555813bd23b507b8e70854e83f9c7f7842235305642577dea67657"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/.edaignore",
+      "bytes": 264,
+      "sha256": "86761643ac8e0ed56a54131d672938fc434b6a8c75df92a5a0c42a3d73edf202"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/.sdk-manifest.json",
+      "bytes": 641,
+      "sha256": "20d3286d15f65693ecf0887f682cf6cb87b2aa67568da9b3f9fd8c3a5c6f1d1f"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/CHANGELOG.md",
+      "bytes": 1294,
+      "sha256": "18f36bf48af741248fa512152b0530984681e0dedf8993997e41ea47f91187cc"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/LICENSE",
+      "bytes": 10863,
+      "sha256": "0c4f44d772ddf0c46434f12a7731ef38bd542736ecf2cd34eb07b695a7ec9c9d"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/NOTICE",
+      "bytes": 389,
+      "sha256": "1442bccb602b86d8c186c8c8df22d8ef89038a165d9f81cfa26376067a5775c6"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/README.md",
+      "bytes": 6506,
+      "sha256": "567688430606c945500a156db9872be662306e4769b8534af30d43dfe9ce09c2"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/bridge/bridge.mjs",
+      "bytes": 8125,
+      "sha256": "3fad3cf48111cb0292ab23151403a0fe028b3d8deca8ee3ad79e1e69feba176f"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/build/create.js",
+      "bytes": 4159,
+      "sha256": "790fdc02472e41f585dc594b646d2e84458ef249415caf261e3d2a34f0291283"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/build/dev.ts",
+      "bytes": 4703,
+      "sha256": "a9f6ff3da70ee17af9703a04c4986a43bf93a31c45a41faaa09dce8836bc345b"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/build/manifest.ts",
+      "bytes": 3462,
+      "sha256": "421b921e56504a2cd92209724f63225814caf03a0ff78e10df0e58d5b1f8d5c0"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/build/packaged.ts",
+      "bytes": 1280,
+      "sha256": "c28f6dd4c7b777cd8e1bc83edcb640b3903a980cb8476b1961ffd724cf7d27ce"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/build/panel.mjs",
+      "bytes": 1052,
+      "sha256": "a3f4a7238a74aa7e8b8fe0ad2e94273ba6dd6e348ae172fa024276d08ce70503"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/build/update.ts",
+      "bytes": 7239,
+      "sha256": "e30e128e0b9aca1e80db9b86a28957557e18108bceb2826024460be77144dbec"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/build/utils.ts",
+      "bytes": 2449,
+      "sha256": "2b6a3b52b0b2b0381fac0b9b68ce00ff05643753c76c4a157304b3009e76beb7"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/config/esbuild.common.ts",
+      "bytes": 650,
+      "sha256": "7852b30c09482327a4dbc594a13853c15c26f7fe97cd4ed781d503c605d27075"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/config/esbuild.prod.ts",
+      "bytes": 293,
+      "sha256": "89f6dab4af6cd2c22efe8c9afb6d41bd0624cc48cfef29e893b52f724043c801"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/eslint.config.mjs",
+      "bytes": 712,
+      "sha256": "e236e10f5be793f076dd4d13fa00843b84dccdd126edaa835e3910d69feaafeb"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/extension.json",
+      "bytes": 1741,
+      "sha256": "b9b84ed95da535c39773d7db06fb76db2d1180749211aea60dcb31e185f3b8e4"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/iframe/index.html",
+      "bytes": 102159,
+      "sha256": "139b4874792c8a9f47713e11f7251c512d5a526da569ea17529fd6ddc830765a"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/images/banner.png",
+      "bytes": 95986,
+      "sha256": "a6031c62e4d82ed182204ac2b0a9fd6737744e9f2330f9288da58cc1d7d58397"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/images/logo.png",
+      "bytes": 73793,
+      "sha256": "88ebd5cdd4fff2c49cb326222047375077ec0f252cae2adc707bd0fcb902e508"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/locales/en.json",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/locales/extensionJson/en.json",
+      "bytes": 260,
+      "sha256": "4dd987f4d8bfa2a391a63c0ca54a8a9c84df860eab23fcf09d947d99cdaecc29"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/locales/extensionJson/zh-Hans.json",
+      "bytes": 258,
+      "sha256": "7815073130d2ba606c2783998cd531969bab23a6edb66c96b7d0b03635e9c674"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/locales/zh-Hans.json",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/package-lock.json",
+      "bytes": 198281,
+      "sha256": "906fa5622bf4a417a9dd595c751e5743026a9cd7a9689cd51b17f254997f36ac"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/package.json",
+      "bytes": 1518,
+      "sha256": "8837507520b7fd52e847e5fd1ce42a0334348cf98b77d54e59309e6a09e9d493"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/release/lpiot-routing-check_v0.1.0.eext",
+      "bytes": 249365,
+      "sha256": "a53a998260318a11eec5766e49efe1d70c66b772e52a4d4eec4b50b3397c5ad8"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/src/ai.ts",
+      "bytes": 5603,
+      "sha256": "080fb0b29b01e6b055607cef113725c068c5b7711208318e2e72eacc7a94d90e"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/src/core/fix.ts",
+      "bytes": 25194,
+      "sha256": "2050e31a87fe77159965a9d839f043285242070144754b134da44a5996e5fdce"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/src/core/geom.ts",
+      "bytes": 6932,
+      "sha256": "ca375bbb4ce88278e10b54949bfd827d83370b3bd3afd1891766afe3738e4c5c"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/src/core/graph.ts",
+      "bytes": 4185,
+      "sha256": "0e11cb070a627a82e8b2247a978fa04baeaa3966abe4fa08bc9707cd748efc71"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/src/core/index.ts",
+      "bytes": 126,
+      "sha256": "6d4de51f30d22b896e18611582fab6946a21be4fad8b11b0bb29741b661451f8"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/src/core/lint.ts",
+      "bytes": 28243,
+      "sha256": "342a5f5b4ceed8b2cee9c00024af2627ebf7b4dfdf80c9344b8980b0d21a288f"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/src/core/model.ts",
+      "bytes": 5819,
+      "sha256": "27369158b82c1d09bdfa70f6dac86305d37df8b8f7fcb9deacdcd68b4c5aff31"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/src/core/principles.ts",
+      "bytes": 29099,
+      "sha256": "1b8197ebf38479ac72722ba8631d6551cea18750b2d3f977f0451860af83cc1e"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/src/eda.ts",
+      "bytes": 9241,
+      "sha256": "1dde4910ed5df52bc22a0a7a7d1ddb81cce1740abb411c75d49f3d8554dada61"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/src/index.ts",
+      "bytes": 8699,
+      "sha256": "4a58813fbd154c7c78ed74a425276bd1db30ee9ea2fc1c104194c4ba987a3ed4"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/src/panel/demo.json",
+      "bytes": 13277,
+      "sha256": "a7e178836c9d10e56efe5f0cd776eef7231c8d2b00b098714460a4c429fcae08"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/src/panel/main.ts",
+      "bytes": 37730,
+      "sha256": "5f4ce89b0b408f30d2b63c37c0cc6b27f1645fed32d4d19684252e361706935b"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/src/panel/template.html",
+      "bytes": 9540,
+      "sha256": "1721f08572e2329d210be6e64be359d3a24112701da315547bc528c99f53d121"
+    },
+    {
+      "path": "hardware/upstream/eext/lpiot-routing-check/tsconfig.json",
+      "bytes": 755,
+      "sha256": "48342393668a6adb420ac3c52d62e891cf9ca4295890e627cf7ae195a43eb73e"
+    },
+    {
+      "path": "hardware/upstream/references/01-requirements.md",
+      "bytes": 8913,
+      "sha256": "07978441600d69bc092fab7870ecb315abb3d034592204f74d8714523c361597"
+    },
+    {
+      "path": "hardware/upstream/references/02-wireless-selection.md",
+      "bytes": 6731,
+      "sha256": "925e68ecfa56898df509fc95a968ff8c9a88e49a88cf62326da14a2e8dc45cf4"
+    },
+    {
+      "path": "hardware/upstream/references/03-sensor-placement.md",
+      "bytes": 6378,
+      "sha256": "6b3d336890300fc51b1a9ed6f4edb82c9b7ab8a9b28228236d338a57364327c9"
+    },
+    {
+      "path": "hardware/upstream/references/04-schematic-signals.md",
+      "bytes": 16713,
+      "sha256": "218ab8880885d47c8036c918e449a2e78ff7c24327aa7a2d40b3e0818cb0618a"
+    },
+    {
+      "path": "hardware/upstream/references/05-power-architecture.md",
+      "bytes": 12989,
+      "sha256": "09c8f7d4b915d5a5dbdac9d8d5f85ed857762718a2a79386e639ef4136954526"
+    },
+    {
+      "path": "hardware/upstream/references/06-power-budget.md",
+      "bytes": 7620,
+      "sha256": "3b10de0d81b0d69cee365073fa466a7edb7974d01165aab0b8282b02f2dcf619"
+    },
+    {
+      "path": "hardware/upstream/references/07-layout.md",
+      "bytes": 19192,
+      "sha256": "82de73c0c10792dd4053feb86badc026f2d7595215550cd67a2f2b1398ab2711"
+    },
+    {
+      "path": "hardware/upstream/references/08-bringup-production.md",
+      "bytes": 6719,
+      "sha256": "e78740df408c510ca71a88ba12a9456d7b94172c744dcf639cc02063317f3728"
+    },
+    {
+      "path": "hardware/upstream/references/09-schematic-readability.md",
+      "bytes": 21777,
+      "sha256": "b8ce84885bb8a0c2f19359802ae2b7f2e3c3a516ee93ef44cf1bf70a9c15b08a"
+    },
+    {
+      "path": "hardware/upstream/references/10-easyeda-execution.md",
+      "bytes": 19629,
+      "sha256": "dc545e18189a5400b413f9d5022fc952059f78204772e0cdf7e31beefb28356d"
+    },
+    {
+      "path": "hardware/upstream/references/11-eda-mcp-setup.md",
+      "bytes": 5002,
+      "sha256": "a82dbf0e7f5c7a6e188a18b94fc1d6f80be11f8b2399604367c35c3ae9311e3a"
+    },
+    {
+      "path": "hardware/upstream/references/12-layout-planner.md",
+      "bytes": 26435,
+      "sha256": "28372682cb36a53c1769392c5382b2efe9bad038888680c4ea5cee2c0e288350"
+    },
+    {
+      "path": "hardware/upstream/references/13-layout-verifier.md",
+      "bytes": 19862,
+      "sha256": "b9fc2cac512e165a4a10ef3af41ff12bd380ad4ffcf1af488badc2499fe175aa"
+    },
+    {
+      "path": "hardware/upstream/references/14-routing-practice.md",
+      "bytes": 15876,
+      "sha256": "629beefed7996ae30fda3a93db02387faffefcf3fe68f77b6adbd0557ae547e6"
+    },
+    {
+      "path": "hardware/upstream/references/15-design-rules-and-process.md",
+      "bytes": 12678,
+      "sha256": "e12121ecb1b8bb04121f331fc3dfc0f00f2f9faa851d97e8c5a3827f03329566"
+    },
+    {
+      "path": "hardware/upstream/references/16-routing-constraints.md",
+      "bytes": 31432,
+      "sha256": "44a2a75d35cd24a070c74f883fbe0c90c150c7374d6ab98f995c3dce44b65e14"
+    },
+    {
+      "path": "hardware/upstream/references/17-routing-principles.md",
+      "bytes": 14424,
+      "sha256": "8b79ad0d028c55abd070f9fdc093770a94046ac2d4209ab63739760c71a6cb7b"
+    },
+    {
+      "path": "hardware/upstream/references/18-routing-philosophy.md",
+      "bytes": 11772,
+      "sha256": "d843307fa981757c562b4cd477f4a0d8e3fc9d2750b1661ff58307f6f8250f40"
+    },
+    {
+      "path": "hardware/upstream/references/20-hv-pulser-tr-safety.md",
+      "bytes": 14686,
+      "sha256": "c166864e2e4a3742b3cf5da9c12a9549e952e3a56a077aa254c05e47cc6b649e"
+    },
+    {
+      "path": "hardware/upstream/references/21-ultrasound-afe-clock.md",
+      "bytes": 11196,
+      "sha256": "46bd434be3cbd9f1c942e01186be2b972846c1085c1a5b417ab58dc583fd4851"
+    },
+    {
+      "path": "hardware/upstream/references/22-low-noise-power-thermal.md",
+      "bytes": 11822,
+      "sha256": "183204f1ed239b2b2f2ffce0776dda279b2ca935d18e0b57e18fd6990f746b38"
+    },
+    {
+      "path": "hardware/upstream/references/23-highspeed-lvds-fpga.md",
+      "bytes": 9545,
+      "sha256": "6da27ffd47e301b3e9e6da587193ccf04245b59626222d25c42790bb05fc6cf8"
+    },
+    {
+      "path": "hardware/upstream/references/24-medical-handheld-safety.md",
+      "bytes": 8516,
+      "sha256": "276f205d0a5b615205643295009e14a77ac86cc33882b7a034c441cc6b1ca334"
+    },
+    {
+      "path": "hardware/upstream/references/25-mixed-signal-bringup.md",
+      "bytes": 8116,
+      "sha256": "949c3c046ed9011a4d9e06b4ea362eb16bb9eb7ab8a1aba0cd18e99d1debe1a6"
+    },
+    {
+      "path": "hardware/upstream/references/checklists.md",
+      "bytes": 23834,
+      "sha256": "23ab91615fe594c04e636c58540eb9732c691b1da5cdfd0cbeca474bfced1dfb"
+    },
+    {
+      "path": "hardware/upstream/scripts/build_layout_planner.py",
+      "bytes": 2849,
+      "sha256": "37a636ca5b999cc1d6db8889362265cfcef33bf65c58c819e49a26a06c0d248e"
+    },
+    {
+      "path": "hardware/upstream/scripts/build_layout_verifier.py",
+      "bytes": 2190,
+      "sha256": "7ac3482b70e383ec7d6ea9673ba40246ced0be5afde506b90091eb29a007c462"
+    },
+    {
+      "path": "hardware/upstream/scripts/extract_copper.py",
+      "bytes": 37653,
+      "sha256": "f4ddd71f47b1ba1909130e4c0ef83b6a13f56dbf40afb6d4ff9e3fecbbb6205c"
+    },
+    {
+      "path": "hardware/upstream/scripts/fab_rules.py",
+      "bytes": 35621,
+      "sha256": "22c8f4128e056fe3e0de454a2ce4cf9e900f2b86d8f480f0775b473717cc70aa"
+    },
+    {
+      "path": "hardware/upstream/scripts/hw_calc.py",
+      "bytes": 14152,
+      "sha256": "a88fb4552a0e9ec0cedfb1add534c5a1eb423820f21a4c2cda9a7252c4a78ac9"
+    },
+    {
+      "path": "hardware/upstream/scripts/make_layout_project.py",
+      "bytes": 13785,
+      "sha256": "871ff0ed063682d40a03bc934e6cf67ae671cea1ea1418b24aa236562c693ed4"
+    },
+    {
+      "path": "hardware/upstream/scripts/power_budget.py",
+      "bytes": 6780,
+      "sha256": "5b45c70710147419b4e42d96f1470a092c12f341ac8327bd42798dc703f473f3"
+    },
+    {
+      "path": "hardware/upstream/scripts/route_fix.py",
+      "bytes": 39279,
+      "sha256": "b5f31e65c8a6eb41f88db548a0b2751e479c043ea9da71ea71c6131a23e1b70d"
+    },
+    {
+      "path": "hardware/upstream/scripts/route_lint.py",
+      "bytes": 56786,
+      "sha256": "137c4ed53ce567e81d1f97b9bc8ecce4955e65f4ddab39d80bc6f79e7ecb7930"
+    },
+    {
+      "path": "hardware/upstream/scripts/route_principles.py",
+      "bytes": 29473,
+      "sha256": "f19dd4de358f8c39ac1d284555f85bebd2e68fd3c05b8a24d09c475bc4c748dc"
+    },
+    {
+      "path": "intake/GUIDE.md",
+      "bytes": 2165,
+      "sha256": "5cac8e63fd6bafafcedd246c09ca0f8482177f26bb7dbbc54eb06c70c8e284c4"
+    },
+    {
+      "path": "review/GUIDE.md",
+      "bytes": 3238,
+      "sha256": "212a8be23d3bcbd4d3078d64a99313b93d2e86cc599bc0a800167fc4776798bb"
+    },
+    {
+      "path": "review/compare_netlists.py",
+      "bytes": 3668,
+      "sha256": "2e6d3cbfb18f6d95661a18b3544176c099031423d2292a2ff77474e9d1ad3d46"
+    },
+    {
+      "path": "review/track_contacts.py",
+      "bytes": 5273,
+      "sha256": "325cb150ceb586842348dd90b2bda620971bd8871b1e395709d16855e6ac1cde"
+    },
+    {
+      "path": "setup/doctor.py",
+      "bytes": 4958,
+      "sha256": "bef8140e7249802cb061fcf8e658194d7e0f3ae66e59151161c57bab38989e51"
+    },
+    {
+      "path": "setup/install.ps1",
+      "bytes": 3139,
+      "sha256": "2e1e2365837de244c8aeae56b01a7924194494e5c3ca3a28ba74a237c470db3b"
+    },
+    {
+      "path": "setup/release.py",
+      "bytes": 2819,
+      "sha256": "5b03266d896b7a7ea78feeeaf4a9a523c4ea86d41d7f6d551d81bdd5714ce0aa"
+    },
+    {
+      "path": "setup/requirements.txt",
+      "bytes": 124,
+      "sha256": "c9d9b61208b939bbaa878dcc9bd56d47c81f47bee517ffe25ac171eb8b9b6a32"
+    },
+    {
+      "path": "setup/验证记录.md",
+      "bytes": 3832,
+      "sha256": "87b0c804a6db18d1207f2af8c41fccac48ecf9e572332f708532dc237f6627fb"
+    },
+    {
+      "path": "simulation/GUIDE.md",
+      "bytes": 12245,
+      "sha256": "dd32a30fb49fc85473de8b0634b7ad9dd62c4ece63a146777254fcb693115e74"
+    },
+    {
+      "path": "simulation/copper.py",
+      "bytes": 6721,
+      "sha256": "648780dd04b73368746aa698be9b7ab45dc692427b46f7c4b709836059162534"
+    },
+    {
+      "path": "simulation/examples/copper.json",
+      "bytes": 4521,
+      "sha256": "4e18a83b0dd7d19828d33e511177be5aca363640841cb426d5100f52de579290"
+    },
+    {
+      "path": "simulation/examples/fields.json",
+      "bytes": 1043,
+      "sha256": "252bbc87ac5562fdc93f25f6ba685acae5a0860323544a376e26cb763d5fa80a"
+    },
+    {
+      "path": "simulation/examples/native-dc.json",
+      "bytes": 704,
+      "sha256": "7587ffcfd769d5e4d78ada5fa41b386e8a4c35340e28beb424540c50a8c2909c"
+    },
+    {
+      "path": "simulation/examples/sample-sections.json",
+      "bytes": 585,
+      "sha256": "89f4f7436c823cbdaa5ef7043576ee56c86e50325b9e244b67fb98e7866b3f0c"
+    },
+    {
+      "path": "simulation/examples/trace-via-coupon.epcb2",
+      "bytes": 1153,
+      "sha256": "bb9b22771ce266799a33484d0efebd69810861790fbc0dfdaac36daa35182154"
+    },
+    {
+      "path": "simulation/fields.py",
+      "bytes": 8790,
+      "sha256": "f1217741da75b57580648d2abc0b78fad2087b39b35d8a3ec111b377ab4c6909"
+    },
+    {
+      "path": "simulation/models/audio-input.cir",
+      "bytes": 667,
+      "sha256": "d287b5f92f6febefcff7415f289e46660e50429bec941dafa8edffaaf630f9f6"
+    },
+    {
+      "path": "simulation/models/gate-step.cir",
+      "bytes": 462,
+      "sha256": "9a6c386193e9841a0822e1f3ba49a523f7bac2b38c2bc11d6eb1ae31d6c662d1"
+    },
+    {
+      "path": "simulation/models/i2c.cir",
+      "bytes": 410,
+      "sha256": "c0f8e9d8a75742adc26c27afc4be8f62f8b7a5e500764120151b2e29176351da"
+    },
+    {
+      "path": "simulation/models/load-step.cir",
+      "bytes": 790,
+      "sha256": "f8365e2d997f467dbcb7c003b151b91b0bc22c9524b6915fac7e2a2ee5bcb39f"
+    },
+    {
+      "path": "simulation/models/power-priority.cir",
+      "bytes": 530,
+      "sha256": "a4256aeee62e3bfd3d012e2b4f9064dcb98d4b9eaf3be34b95116189b872314a"
+    },
+    {
+      "path": "simulation/models/speaker-rf.cir",
+      "bytes": 896,
+      "sha256": "ae3d0a1f226f37b59a36191cd5a7da7e691458e59d4443bc003bd3dc60c62655"
+    },
+    {
+      "path": "simulation/models/thermal.cir",
+      "bytes": 648,
+      "sha256": "513bb76235d754f67e83c75655ae91d365af392cca5085c8a7ca0be13bc32527"
+    },
+    {
+      "path": "simulation/native_dc.py",
+      "bytes": 12563,
+      "sha256": "1756a76afefd265145d1692cc8ea7873efaa7220df13e2f5ba5766a91d8e1cd9"
+    },
+    {
+      "path": "simulation/run.py",
+      "bytes": 9779,
+      "sha256": "637cbf7438d7655a8a8b1100f3e08bca9b9a483c76dde4afa74700f5e2b5d3b7"
+    },
+    {
+      "path": "simulation/sample_sections.py",
+      "bytes": 4206,
+      "sha256": "a8efd2cd8a975f85d492f27171300c654316cb5ecc75decd0a3cee013bdb53d4"
+    },
+    {
+      "path": "simulation/sweep.py",
+      "bytes": 2965,
+      "sha256": "2b7d15fba4865100f58b379a1ee0d02da8406ccac8529c3c797e10eaf887713b"
+    },
+    {
+      "path": "test/eda-mcp-smoke.mjs",
+      "bytes": 2840,
+      "sha256": "5d4fa81878948fc910bf5816fa2c4cc9950f4b8947fda6d2f9a3f730abc9d65c"
+    },
+    {
+      "path": "test/eda-sample.json",
+      "bytes": 2825,
+      "sha256": "1fb162087d7e8d18052ce6e1cbb2f41f882bda4ad68997e57cbd54e5f20b518b"
+    },
+    {
+      "path": "test/eda-smoke.mjs",
+      "bytes": 8248,
+      "sha256": "d4b1b6ca1d0977d226331b4263f9fc6eedd4b4d95e2c88e0d1aea776a6867abb"
+    },
+    {
+      "path": "test/eda-two-sheet.json",
+      "bytes": 1844,
+      "sha256": "784a67fcca916beaa80efc05ca991110ecec103e3b36b26e45333e5362e87d3b"
+    },
+    {
+      "path": "test/eda-verified.json",
+      "bytes": 2287,
+      "sha256": "6abb86f06d812c5354f93d07e25a40f3c731bd713ecfa25d2c9c77f711ab0477"
+    },
+    {
+      "path": "test/hardware/bridge-smoke.mjs",
+      "bytes": 2511,
+      "sha256": "034b37e6f2e0ab781268320d7d9ca61c0fd0ff6813fe0131e3e8323179096499"
+    },
+    {
+      "path": "test/hardware/browser-smoke.mjs",
+      "bytes": 5066,
+      "sha256": "1be0b39469e4c0caa795961e6fe39afd264322da1e142d4714102cdb846492e9"
+    },
+    {
+      "path": "test/hardware/fixture/bottom.gbl",
+      "bytes": 97,
+      "sha256": "7984c892663a1c0b3261b7028e8008ec0c6456182133501ee0644d314bdfec5f"
+    },
+    {
+      "path": "test/hardware/fixture/layout.json",
+      "bytes": 1349,
+      "sha256": "80777716256fca920d538b0a6416c9c8b01a5e8325a2849cf313ffba24de5af3"
+    },
+    {
+      "path": "test/hardware/fixture/native.json",
+      "bytes": 3482,
+      "sha256": "ddec758412ef1b723f362cc07f3114950fb2461b526122aa6386cc9776d8a7dd"
+    },
+    {
+      "path": "test/hardware/fixture/outline.gko",
+      "bytes": 129,
+      "sha256": "ad6e3679267f70dfea86d70cf6c8458e6a8454b31e36c6caf00344c4be03abce"
+    },
+    {
+      "path": "test/hardware/fixture/pads.d356",
+      "bytes": 234,
+      "sha256": "da21ca56292211b417b5bb5162695fc62160db3ce18db91014e67f40e83560c6"
+    },
+    {
+      "path": "test/hardware/fixture/rule-table.csv",
+      "bytes": 39,
+      "sha256": "85c284f18f8b16705831b09989bdd709219bf6cfeaaba3d3b4a3b75244669477"
+    },
+    {
+      "path": "test/hardware/fixture/top.gtl",
+      "bytes": 97,
+      "sha256": "39c546c706ba4df68ec766f7292b990298358db3e55da6369bd6e8e5e3095668"
+    },
+    {
+      "path": "test/hardware/smoke.py",
+      "bytes": 5919,
+      "sha256": "fa6f7eb12488134e0f6f6368634d8e088d16e625993169671e49a167e1022988"
+    },
+    {
+      "path": "test/review_smoke.py",
+      "bytes": 3200,
+      "sha256": "9ab9c02a6142761915830fd0d32928a909ea4f02652ab8ed5a77367b06d99701"
+    },
+    {
+      "path": "test/simulation_native_dc_smoke.py",
+      "bytes": 3674,
+      "sha256": "d261abb13c75ac390e6fbe8a332f773ed8ccff47ceb7b975e7876978d6f7a8c6"
+    },
+    {
+      "path": "test/simulation_smoke.py",
+      "bytes": 3461,
+      "sha256": "5c8dc5daddec4012d66ffeeb71341babea0751ad9fc4edcb6798da64be90617c"
+    },
+    {
+      "path": "安装与迁移.md",
+      "bytes": 8600,
+      "sha256": "a07572a260af045a77e6fdb8543a09fa705909725ef5cd0090ce56c436f98332"
+    }
+  ]
+}

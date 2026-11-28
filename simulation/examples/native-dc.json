@@ -1,0 +1,41 @@
+{
+  "layer_z_mm": {
+    "1": 0,
+    "2": 1.6
+  },
+  "copper_um": {
+    "1": 35,
+    "2": 35
+  },
+  "via_plating_um": 25,
+  "nets": [
+    {
+      "net": "VPLUS",
+      "source": "J1.1",
+      "sink": "J2.2",
+      "pad_review": "Example coupon; single connection at each reviewed pad centre, with no parallel copper in either pad.",
+      "pads": {
+        "J1.1": {
+          "layer": 1,
+          "xy_mm": [
+            0,
+            0
+          ]
+        },
+        "J2.2": {
+          "layer": 2,
+          "xy_mm": [
+            17.78,
+            0
+          ]
+        }
+      },
+      "operating_points": [
+        {
+          "current_a": 2,
+          "copper_c": 20
+        }
+      ]
+    }
+  ]
+}

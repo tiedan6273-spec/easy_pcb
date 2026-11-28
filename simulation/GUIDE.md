@@ -1,0 +1,108 @@
+# 电路仿真与板后计算
+
+从技能根目录运行以下命令。第一次使用需要能运行 Python 3.10+。电路网表使用 ngspice 批处理器（已验证 47 版）。Windows 可通过 `--ngspice "安装目录/Spice64/bin/ngspice_con.exe"` 指定程序，也可配置 `NGSPICE` 环境变量或系统 PATH。铜路和截面计算需要 NumPy、SciPy。读取原生板直线、求面铜电阻还需要 Shapely 2。数值库可按需装入项目自己的环境。
+
+```powershell
+python -m pip install numpy scipy "shapely>=2"
+python simulation/run.py --help
+python simulation/run.py gate-step --parameters
+python simulation/copper.py --help
+python simulation/fields.py --help
+python simulation/sample_sections.py --help
+```
+
+## 生成电路工况
+
+每次运行对应一个工况。每个参数可在同名 `models/*.cir` 文件开头的 `.param` 行查到。用重复的 `--set 名称=数值` 替换对应值，使用伏、安、欧、亨、法、秒等 SI 单位，数值支持科学计数法。温度参数单位为 °C。线束、探头和负载按实际项目取值，记录器件资料和工况依据。需要保存板本对应关系时可传入 `--board 原生板.epcb2` 记录 SHA-256。
+
+```powershell
+python simulation/run.py load-step --out out/radar-normal
+python simulation/run.py load-step --set wire_ohm=.020 --set wire_h=8e-8 --set local_cap_f=47e-6 --set local_esr_ohm=.016 --out out/radar-short
+python simulation/run.py i2c --set bus_f=150e-12 --out out/i2c-long
+python simulation/run.py audio-input --out out/audio
+python simulation/run.py speaker-rf --out out/bead-teaching
+python simulation/run.py thermal --set hot_c=45 --set skin_c=33 --set air_k_w=180 --set hot_k_w=500 --set skin_k_w=500 --out out/worn
+python simulation/run.py power-priority --set load_w=44.83 --out out/power
+python simulation/run.py gate-step --set start_v=5 --set end_v=0 --set driver_ohm=1.3 --out out/gate-fall
+```
+
+每个新输出目录保存实际执行的 `case.cir`、`wave.dat`、`ngspice.log` 和 `result.json`。结果 JSON 含 SI 参数、列名、采样数、网表校验码和模型指标。交流扫频的第一列是 Hz，瞬态第一列是 s，功率分配的第一列是满载比例。前后对照使用分别命名的新目录。
+
+| 入口 | 模型和主要输出 | 用在新项目时核什么 |
+|---|---|---|
+| `load-step` | 源阻抗和纹波、板端去耦、正线铜阻、线束往返 R/L、远端有效电容和 ESR。输出全过程最低/最高电压和 67～79 µs 稳态纹波 | 初始 0.25 A 在 20 µs 开始阶跃，默认示例上升 2 µs，保持 60 µs。模型采用理想板地，注入已设定的小信号纹波。若需其他观察时间，同时修改网表和指标提取窗口。首件在模组端测负载阶跃和释放过冲。 |
+| `i2c` | 开漏开关、等效上拉和总线电容，输出低电平和 30% 到 70% 上升时间 | 同时接入线束和各设备，统计所有上拉，核对器件灌电流与目标速率。超过采样窗口的上升时间记为空值。 |
+| `audio-input` | TF/DAC 与 FM 两路隔直、滤波、模拟开关和功放输入。输出 1 kHz 增益、TF 相对 1 kHz 的上侧 −3 dB 点、孤立 RC 转折频率 | 查阻容容差、功放输入阻抗和音源输出阻抗，装机测底噪、削顶及切换音量。 |
+| `speaker-rf` | 一根喇叭线的共模传递，比较直连、磁珠、磁珠加电容。输出 1～300 MHz 扫频及 98 MHz 的差值 | 填实际线长、传播速度、寄生电感和磁珠模型。结论限于端口传递函数，FM 弱台、辐射、音质另测。 |
+| `thermal` | 主舱、环境进风、皮肤和自热的热 RC 网络。按恒定水汽分压计算 600 s 后的温湿度 | 热阻、热容、边界温度均需按装壳实测估计。湿气进入或凝露需另建模型。 |
+| `power-priority` | 扫描空载至满载，输出可用功率、允许的充电电流和电池补流功率 | 模型处理静态能量分配。上板再核对转换器效率、换源、限流与关机充电。 |
+| `gate-step` | 以本地源极为参考，串联驱动电阻、PCB 铜阻、假设的回路电感、MOS 栅阻及线性 Ciss。输出 10% 到 90% 边沿和电压极值 | 上升/下降分别用实际源/灌电阻，进行环路电感及 Ciss 扫描。米勒效应、半桥互耦、真实开关负载和闭环需对应厂商模型或示波器波形。 |
+
+### 磁珠厂商模型
+
+默认内置的是为教学编写的线性 RLC 磁珠模型，`result.json` 把它标为 `synthetic uncalibrated RLC`。做指定料号的定量比较时，按村田官网对应下载条款取得 BLM21 系列的双端子 SPICE 子电路，检查 `.SUBCKT` 名和引脚顺序，然后将该文件保存在自己的模型库里。[村田磁珠 SPICE 模型](https://www.murata.com/tool/data/spicedata/netlist-ferritebead)
+
+```powershell
+python simulation/run.py speaker-rf --bead-model "我的模型/BLM21PG121SN1.mod" --bead-name BLM21PG121SN1 --out out/bead-vendor
+```
+
+执行器会在临时求解目录内读取这份独立模型，记录 SHA-256 和子电路名。结果中的网表通过 `.include vendor.mod` 引用它，再次手工运行时由有权使用的人在该网表旁提供相同模型。30 cm 线束、98 MHz、25 °C、零直流偏置示例使用实际村田模型可得约 11.2 dB 的附加衰减，合成模型有自己独立的输出。
+
+## 直流网络、续航与采样误差
+
+### 从新板建立电阻网络
+
+先读取目标板的单个网络。 `--inspect` 列出该网的成品文件校验码、原生 PAD_NET 的位号与脚号、带层及毫米坐标的线段、过孔和待人工建模的对象。多 PCB 文件用 `--board-uuid` 指定文档。在实际制造层或原生板确认每个端子的铜接触点，将其坐标和层号写进配置。层高采用各铜层中心的实际 z 坐标，区分每层铜厚、成品孔内径和电镀厚度。
+
+```powershell
+python simulation/native_dc.py simulation/examples/trace-via-coupon.epcb2 --inspect VPLUS
+python simulation/native_dc.py simulation/examples/trace-via-coupon.epcb2 --config simulation/examples/native-dc.json --out native-copper.json
+python simulation/copper.py native-copper.json --board simulation/examples/trace-via-coupon.epcb2 --out native-result.json
+```
+
+上例为合成的原生记录样板，主电流经过两层总长 17.78 mm、宽 0.508 mm 的铜线及一只通孔。35 µm 面铜、1.6 mm 层间距、0.3048 mm 成品孔内径、25 µm 孔铜下，2 A 时约 **36.61 mV**。分支在线段中间相交时会拆出独立节点，支路末端开路时流过它的直流电流为零。
+
+把配置中的 `nets[].net`、`source/sink`、`pads`、`layer_z_mm`、`copper_um` 和 `via_plating_um` 替换成新板的值。每个同网焊盘都要有对应的已核坐标与层，`pad_review` 记录它们各自接触面的依据。也可用 `ports` 给同层中心线上的测试位置命名，格式同 `pads`。将相同板图哈希写入配置后，后续板修订会提示重新绑定。输出包含每段的原生图元 ID、分支节点和层、孔筒换层高度、端子映射、板文件哈希与模型适用范围。`native_dc.py` 仅提取带网名直线与普通通孔，使用经过核对的理想焊盘锚点。它会拒绝只靠铜边/端帽接触、重叠线、缺少端子、开路、非标准过孔，以及带网名的弧、铺铜或其他铜对象。大面积焊盘内的扩展电流、压接连接器和通过孔壁以外区域分流的网络应建立局部铜片或等效电阻，再参与后续直流计算。
+
+```powershell
+python simulation/copper.py simulation/examples/copper.json --out copper-result.json
+```
+
+`examples/copper.json` 包含可编辑的节点和支路示例。对新设计，先从对应版本的 EDA 取得物理端点、层号、线长、线宽、过孔连层和实际铜厚。把焊盘、分支与换层点作为节点，在真实的接点处分段。中心线端帽擦边、图层投影交叉等疑点先用布线复核工具定位。焊盘或面铜明显存在电流扩散时，用下一节的面铜电阻替代退化的零长度中心线估计。
+
+| JSON 字段 | 值及单位 |
+|---|---|
+| `paths[].source/sink` | 源与负载的节点名，须在 `edges[].ends` 出现。 |
+| `edges[].kind=trace` | `length_mm`、`width_mm`、`copper_um`。 |
+| `edges[].kind=via` | `length_mm` 为实际换层长度，`finished_hole_mm` 为成品内径，`plating_um` 为孔壁厚。并联过孔分别建边。 |
+| `edges[].kind=equivalent` | `r_ohm_20c` 为对应铜段的 20 °C 等效电阻。示例中的支路使用等效铜阻，不含整板几何。 |
+| `operating_points[]` | `current_a`、`copper_c`。统一铜温、均一温度系数。输出边的电流分流比例、路径压降与 I²R 损耗。 |
+| `stereo` | 左右两路桥接正负铜线按声道串入 `channel_routes`，`series_ohm_per_channel` 包含该声道两条腿的磁珠 DCR，使用 20 °C 阻性通带模型。 |
+| `energy[] / kelvin[]` | 电池 Wh、可用比例、效率、平均负载 W、时间 h。分流器 Ω、电流 A、混入的走线 Ω。 |
+
+示例中九段电池正线等效参数在 20 °C、6 A 时得到约 118.04 mV、0.708 W。模块正线 2 A 时约 33.68 mV，4 Ω 双声道通带差约 0.303 dB。按实际连接将保险丝、连接器、开关和回流另行纳入。37 Wh、80% 可用、90% 效率、4 h 对应 6.66 W 平均负载预算。
+
+## 射频、USB 和局部功率铜片
+
+```powershell
+python simulation/fields.py simulation/examples/fields.json --out field-result.json
+python simulation/sample_sections.py my-board.epcb2 simulation/examples/sample-sections.json --out board-sections.json
+python simulation/fields.py board-sections.json --board my-board.epcb2 --out board-fields.json
+```
+
+- `sections` 中填写导体宽度、成品铜厚、到参考平面的介质厚度、介电常数、阻焊厚度与介电常数。差分线另填边到边间距 `gap_mm`。`meshes` 给出粗、细两档步长 mm 和外边界到计算区的介质厚度倍数。二维有限体积求解从实际介质与全空气的单位长度电容取得单端或差分阻抗，同时返回两档结果的差值。
+- `sample_sections.py` 调用同一技能的 `review/track_contacts.py` 读取板内直线。示例配置指定顶层、介质层、阻焊层的原生层号、单端网名和差分网名。先换成新板所用的层号和网名，确认连续的参考地。程序按每个单端网络的实布线宽采样，每对差分网络选择满足搜索条件的最长平行重叠段，保存几何及线段 ID。多 PCB 文档文件在输入配置中指定 `board_uuid`。一般 JSON 尺寸输入也可用于仅有叠层和截面尺寸的项目。
+- `sheets` 的 `copper_wkt` 是该层本地铜的 Polygon/MultiPolygon（支持孔洞），`source_wkt/sink_wkt` 是对应源端和负载端的等电位接触区，坐标单位为 mm。`thickness_um` 为铜厚，`grids_mm` 至少两档。输入前把选择的实际焊盘和走线合并成铜域，去掉钻孔与避铜。工具以网格单元构建二维电阻网，报告每档有效网格数、面铜通路电阻及两档差值。跨层通路、封装寄生和闭环开关行为需分别建模。
+- 可在 `copper.py`、`fields.py` 的输入 JSON 加上原始 `board_sha256` 并传 `--board` 逐字节对照。自动采样输出总是带此字段。不同版本 PCB 的阻抗和铜损各用自己版本的输入。首件 RF 匹配、USB 整通道和功率级振铃分别按用途复测。
+
+## 批量参数扫描
+
+`simulation/sweep.py` 对七种电路模型都适用。在输入 JSON 中用 `case` 指定模型，`series[].name/set` 定义工况名与固定参数，`axes` 定义扫描轴数值列表。每个组合保留网表、波形与日志，`summary.json` 汇总每一行的指标。用于外部厂商模型时沿用 `--bead-model`、`--bead-name`。运行依据的本地原生板可以传 `--board` 与来源校验码对照。
+
+## 核心冒烟
+
+```powershell
+python -B test/simulation_smoke.py --ngspice "安装目录/Spice64/bin/ngspice_con.exe"
+```
+
+该用例在临时目录运行七个小电路、直流网络、单线/差分截面以及一个已知长宽比的矩形铜片。带有合规的原厂磁珠模型时可加 `--bead-model` 验证 98 MHz 的参考值。

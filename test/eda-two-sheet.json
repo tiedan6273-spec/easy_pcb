@@ -1,0 +1,42 @@
+{
+  "name": "ai-resistor-link",
+  "board": { "width": 500, "height": 350, "layers": 2 },
+  "sheets": 2,
+  "sheetNames": ["Input", "Load"],
+  "blocks": [
+    { "name": "Input", "sheet": 1, "parts": ["R1"] },
+    { "name": "Load", "sheet": 2, "parts": ["R2"] }
+  ],
+  "parts": [
+    { "id": "R1", "symbol": "RES", "footprint": "R0603", "pins": { "1": "RETURN", "2": "LINK" } },
+    { "id": "R2", "symbol": "RES", "footprint": "R0603", "pins": { "1": "LINK", "2": "RETURN" } }
+  ],
+  "sch": {
+    "place": { "R1": [300,300,0], "R2": [300,300,0] },
+    "wires": [
+      { "sheet": 1, "net": "RETURN", "points": [[180,300],[280,300]], "label": false },
+      { "sheet": 1, "net": "LINK", "points": [[320,300],[420,300]], "label": false },
+      { "sheet": 2, "net": "LINK", "points": [[180,300],[280,300]], "label": false },
+      { "sheet": 2, "net": "RETURN", "points": [[320,300],[420,300]], "label": false }
+    ],
+    "ports": [
+      { "sheet": 1, "net": "RETURN", "at": [180,300], "kind": "IN" },
+      { "sheet": 1, "net": "LINK", "at": [420,300], "kind": "OUT" },
+      { "sheet": 2, "net": "LINK", "at": [180,300], "kind": "IN" },
+      { "sheet": 2, "net": "RETURN", "at": [420,300], "kind": "OUT" }
+    ]
+  },
+  "pcb": {
+    "place": { "R1": [150,150,0], "R2": [350,150,0] },
+    "tracks": [
+      { "net": "LINK", "layer": 1, "width": 10, "points": [[179.66,150],[320.34,150]] },
+      { "net": "RETURN", "layer": 1, "width": 10, "points": [[120.34,150],[120.34,100]] },
+      { "net": "RETURN", "layer": 2, "width": 10, "points": [[120.34,100],[379.66,100]] },
+      { "net": "RETURN", "layer": 1, "width": 10, "points": [[379.66,100],[379.66,150]] }
+    ],
+    "vias": [
+      { "net": "RETURN", "at": [120.34,100], "diameter": 26, "drill": 12 },
+      { "net": "RETURN", "at": [379.66,100], "diameter": 26, "drill": 12 }
+    ]
+  }
+}

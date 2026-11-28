@@ -1,0 +1,17 @@
+* Linear single gate branch referenced to its local source; sweep edges individually.
+.param start_v=0 end_v=5 driver_ohm=6 copper_ohm=0.02 loop_h=8e-9 gate_ohm=1.5 ciss_f=1050e-12
+Vin src 0 PULSE({start_v} {end_v} 10n 2n 2n 220n 450n)
+Rd src t {driver_ohm}
+Rcu t line {copper_ohm}
+Ll line gate_r {loop_h}
+Rg gate_r gate {gate_ohm}
+Cg gate 0 {ciss_f}
+.control
+set wr_singlescale
+set wr_vecnames
+set numdgt=12
+tran .1n 145n
+wrdata wave.dat v(gate)
+quit
+.endc
+.end

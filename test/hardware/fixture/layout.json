@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "name": "双层直线铜教学板",
+  "board": {"outline": {"type": "rect", "w": 10, "h": 8}, "layers": 2, "thickness": 1.6, "track": 0.2, "space": 0.2, "two_sided": true, "holes": [], "keepouts": []},
+  "parts": [
+    {"ref": "R1", "role": "other", "label": "电源测点", "w": 0.5, "h": 0.5, "pins": [{"id": "1", "side": "C"}], "placed": {"x": 2, "y": 2, "rot": 0, "side": "top"}},
+    {"ref": "R2", "role": "other", "label": "负载测点", "w": 0.5, "h": 0.5, "pins": [{"id": "2", "side": "C"}], "placed": {"x": 8, "y": 2, "rot": 0, "side": "top"}},
+    {"ref": "R3", "role": "other", "label": "接地测点一", "w": 0.5, "h": 0.5, "pins": [{"id": "1", "side": "C"}], "placed": {"x": 2, "y": 6, "rot": 0, "side": "bottom"}},
+    {"ref": "R4", "role": "other", "label": "接地测点二", "w": 0.5, "h": 0.5, "pins": [{"id": "2", "side": "C"}], "placed": {"x": 8, "y": 6, "rot": 0, "side": "bottom"}}
+  ],
+  "nets": [
+    {"name": "LINK", "class": "power", "pins": [["R1", "1"], ["R2", "2"]]},
+    {"name": "GND", "class": "misc", "pins": [["R3", "1"], ["R4", "2"]]}
+  ],
+  "satellites": [], "rules": [],
+  "verify": {"gnd_net": "GND", "sources": [{"net": "LINK", "part": "R1", "pin": "1", "v": 3.3}], "loads": [{"net": "LINK", "part": "R2", "pin": "2", "i_avg_ma": 1, "i_peak_ma": 5, "kind": "dc"}], "env": {"ta_c": 25}}
+}

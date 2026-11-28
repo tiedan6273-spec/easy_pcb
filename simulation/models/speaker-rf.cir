@@ -1,0 +1,32 @@
+* Three identical cables for bypass / bead / bead with optional shunt capacitor.
+* @bead_model@
+.param source_ohm=0.25 jumper_ohm=0.02 cable_m=0.30 velocity_m_s=1.8e8
+.param line_ohm=120 end_f=15e-12 cap_f=220e-12 cap_h=1e-9 cap_ohm=0.18
+Vcm src 0 AC 1
+Rsrc0 src p0 {source_ohm}
+Rjum p0 f0 {jumper_ohm}
+Rsrc1 src p1 {source_ohm}
+Xbead1 p1 f1 @bead_name@
+Rsrc2 src p2 {source_ohm}
+Xbead2 p2 f2 @bead_name@
+Lc f2 s1 {cap_h}
+Rc s1 s2 {cap_ohm}
+Cc s2 0 {cap_f}
+T0 f0 0 out0 0 Z0={line_ohm} TD={cable_m/velocity_m_s}
+T1 f1 0 out1 0 Z0={line_ohm} TD={cable_m/velocity_m_s}
+T2 f2 0 out2 0 Z0={line_ohm} TD={cable_m/velocity_m_s}
+Cend0 out0 0 {end_f}
+Cend1 out1 0 {end_f}
+Cend2 out2 0 {end_f}
+Rleak0 out0 0 100Meg
+Rleak1 out1 0 100Meg
+Rleak2 out2 0 100Meg
+.control
+set wr_singlescale
+set wr_vecnames
+set numdgt=12
+ac dec 150 1meg 300meg
+wrdata wave.dat db(v(out0)) db(v(out1)) db(v(out2))
+quit
+.endc
+.end

@@ -1,0 +1,21 @@
+* Thermal/electrical analogy: V=degC, I=W, R=K/W, C=J/K.
+.param ambient_c=25 ambient_rh=60 hot_c=35 skin_c=25
+.param air_k_w=100 hot_k_w=3000 skin_k_w=1e9 self_w=0.0001 thermal_j_k=0.24
+Va amb 0 {ambient_c}
+Vhot hot 0 PWL(0 {ambient_c} 1 {ambient_c} 2 {hot_c})
+Vskin skin 0 PWL(0 {ambient_c} 1 {ambient_c} 2 {skin_c})
+Ra probe amb {air_k_w}
+Rh probe hot {hot_k_w}
+Rs probe skin {skin_k_w}
+Is 0 probe {self_w}
+Cth probe 0 {thermal_j_k}
+Brh rh 0 V={ambient_rh*exp(17.62*ambient_c/(243.12+ambient_c)-17.62*v(probe)/(243.12+v(probe)))}
+.control
+set wr_singlescale
+set wr_vecnames
+set numdgt=12
+tran .5 600
+wrdata wave.dat v(probe) v(rh)
+quit
+.endc
+.end

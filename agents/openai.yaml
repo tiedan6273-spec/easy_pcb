@@ -1,0 +1,4 @@
+interface:
+  display_name: "原理图与 PCB 设计工作台"
+  short_description: "用嘉立创绘制原理图与电路板，复核实际走线并计算电源、阻抗和温升"
+  default_prompt: "请用 $pcb-design-workbench 对照我的板图和器件资料，完成本次设计或评审，并记录可以回读的结果。"

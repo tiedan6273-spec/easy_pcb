@@ -1,0 +1,239 @@
+{
+  "description": "Synthetic reference reduced copper paths and geometry coupon example (trace + two parallel vias).",
+  "paths": [
+    {
+      "name": "battery",
+      "source": "n0",
+      "sink": "n9",
+      "edges": [
+        {
+          "kind": "equivalent",
+          "ends": [
+            "n0",
+            "n1"
+          ],
+          "r_ohm_20c": 0.0013734050420168066
+        },
+        {
+          "kind": "equivalent",
+          "ends": [
+            "n1",
+            "n2"
+          ],
+          "r_ohm_20c": 0.0012650354237746986
+        },
+        {
+          "kind": "equivalent",
+          "ends": [
+            "n2",
+            "n3"
+          ],
+          "r_ohm_20c": 0.000040890958501309054
+        },
+        {
+          "kind": "equivalent",
+          "ends": [
+            "n3",
+            "n4"
+          ],
+          "r_ohm_20c": 0.0026748958810695685
+        },
+        {
+          "kind": "equivalent",
+          "ends": [
+            "n4",
+            "n5"
+          ],
+          "r_ohm_20c": 0.006147870434897176
+        },
+        {
+          "kind": "equivalent",
+          "ends": [
+            "n5",
+            "n6"
+          ],
+          "r_ohm_20c": 0.0012106484623817533
+        },
+        {
+          "kind": "equivalent",
+          "ends": [
+            "n6",
+            "n7"
+          ],
+          "r_ohm_20c": 0.002610315578584442
+        },
+        {
+          "kind": "equivalent",
+          "ends": [
+            "n7",
+            "n8"
+          ],
+          "r_ohm_20c": 0.0009759373425085467
+        },
+        {
+          "kind": "equivalent",
+          "ends": [
+            "n8",
+            "n9"
+          ],
+          "r_ohm_20c": 0.003374361264248847
+        }
+      ],
+      "operating_points": [
+        {
+          "current_a": 6,
+          "copper_c": 20
+        },
+        {
+          "current_a": 8,
+          "copper_c": 60
+        }
+      ]
+    },
+    {
+      "name": "module",
+      "source": "n0",
+      "sink": "n1",
+      "edges": [
+        {
+          "kind": "equivalent",
+          "ends": [
+            "n0",
+            "n1"
+          ],
+          "r_ohm_20c": 0.0168380927
+        }
+      ],
+      "operating_points": [
+        {
+          "current_a": 2,
+          "copper_c": 20
+        }
+      ]
+    },
+    {
+      "name": "left",
+      "source": "n0",
+      "sink": "n1",
+      "edges": [
+        {
+          "kind": "equivalent",
+          "ends": [
+            "n0",
+            "n1"
+          ],
+          "r_ohm_20c": 0.02846546107306145
+        }
+      ],
+      "operating_points": [
+        {
+          "current_a": 1,
+          "copper_c": 20
+        }
+      ]
+    },
+    {
+      "name": "right",
+      "source": "n0",
+      "sink": "n1",
+      "edges": [
+        {
+          "kind": "equivalent",
+          "ends": [
+            "n0",
+            "n1"
+          ],
+          "r_ohm_20c": 0.17361981296259893
+        }
+      ],
+      "operating_points": [
+        {
+          "current_a": 1,
+          "copper_c": 20
+        }
+      ]
+    },
+    {
+      "name": "geometry example",
+      "source": "pad",
+      "sink": "plane",
+      "edges": [
+        {
+          "kind": "trace",
+          "ends": [
+            "pad",
+            "land"
+          ],
+          "length_mm": 10,
+          "width_mm": 1,
+          "copper_um": 35
+        },
+        {
+          "kind": "via",
+          "ends": [
+            "land",
+            "plane"
+          ],
+          "length_mm": 1.6,
+          "finished_hole_mm": 0.3,
+          "plating_um": 25
+        },
+        {
+          "kind": "via",
+          "ends": [
+            "land",
+            "plane"
+          ],
+          "length_mm": 1.6,
+          "finished_hole_mm": 0.3,
+          "plating_um": 25
+        }
+      ],
+      "operating_points": [
+        {
+          "current_a": 1,
+          "copper_c": 20
+        }
+      ]
+    }
+  ],
+  "stereo": {
+    "source_vrms": 3,
+    "load_ohm": 4,
+    "channel_routes": {
+      "L": [
+        "left"
+      ],
+      "R": [
+        "right"
+      ]
+    },
+    "series_ohm_per_channel": {
+      "L": 0.06,
+      "R": 0.06
+    }
+  },
+  "energy": [
+    {
+      "nominal_wh": 37,
+      "usable_fraction": 0.8,
+      "efficiency": 0.9,
+      "average_load_w": 10,
+      "target_h": 4
+    },
+    {
+      "nominal_wh": 94.72,
+      "usable_fraction": 0.8,
+      "efficiency": 0.9,
+      "average_load_w": 10,
+      "target_h": 4
+    }
+  ],
+  "kelvin": [
+    {
+      "current_a": 4.05,
+      "shunt_ohm": 0.01,
+      "series_pickup_ohm": 0.001
+    }
+  ]
+}

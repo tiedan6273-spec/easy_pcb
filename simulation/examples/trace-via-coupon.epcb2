@@ -1,0 +1,11 @@
+{"type":"DOCHEAD","id":"","ticket":1}||{"docType":"PCB","uuid":"coupon"}|
+{"type":"LAYER","id":"layer1","ticket":1}||{"layerType":"TOP","layerId":1,"use":true}|
+{"type":"LAYER","id":"layer2","ticket":1}||{"layerType":"BOTTOM","layerId":2,"use":true}|
+{"type":"ATTR","id":"a1","ticket":1}||{"parentId":"c1","key":"Designator","value":"J1"}|
+{"type":"PAD_NET","id":"[\"PAD_NET\",\"c1\",\"1\",\"pad\"]","ticket":1}||{"padNet":"VPLUS"}|
+{"type":"ATTR","id":"a2","ticket":1}||{"parentId":"c2","key":"Designator","value":"J2"}|
+{"type":"PAD_NET","id":"[\"PAD_NET\",\"c2\",\"2\",\"pad\"]","ticket":1}||{"padNet":"VPLUS"}|
+{"type":"LINE","id":"t","ticket":1}||{"layerId":1,"netName":"VPLUS","startX":0,"startY":0,"endX":400,"endY":0,"width":20}|
+{"type":"LINE","id":"b","ticket":1}||{"layerId":2,"netName":"VPLUS","startX":400,"startY":0,"endX":700,"endY":0,"width":20}|
+{"type":"LINE","id":"stub","ticket":1}||{"layerId":1,"netName":"VPLUS","startX":200,"startY":0,"endX":200,"endY":100,"width":20}|
+{"type":"VIA","id":"v","ticket":1}||{"netName":"VPLUS","centerX":400,"centerY":0,"holeDiameter":12,"viaDiameter":24,"viaType":"NORMAL","unusedInnerLayers":[]}|

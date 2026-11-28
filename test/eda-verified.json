@@ -1,0 +1,102 @@
+{
+  "fixture": "eda-two-sheet.json",
+  "generated": true,
+  "offlinePinAudit": true,
+  "sheets": 2,
+  "ports": 4,
+  "schematicSegments": 4,
+  "geometry": {
+    "pads": 4,
+    "tracks": 4,
+    "vias": 2,
+    "pours": 0
+  },
+  "native": {
+    "editor": "4.1.60.198f38ab",
+    "edit": {
+      "before": 1,
+      "afterWrite": 2,
+      "savedLineFound": true,
+      "afterReopen": 2,
+      "afterRemoval": 1,
+      "saved": true
+    },
+    "reopened": true,
+    "pins": {
+      "R1.1": "RETURN",
+      "R1.2": "LINK",
+      "R2.1": "LINK",
+      "R2.2": "RETURN"
+    },
+    "schematicRuleGroups": 0,
+    "pcbRuleGroups": 1,
+    "pcbRules": [
+      "Import Changes"
+    ],
+    "pcbDrcClean": false,
+    "schematicPins": {
+      "R1.1": "RETURN",
+      "R1.2": "LINK",
+      "R2.1": "LINK",
+      "R2.2": "RETURN"
+    },
+    "copper": {
+      "linkTracks": 1,
+      "returnTracks": 3,
+      "vias": 2
+    },
+    "ruleDetails": [
+      {
+        "type": "Netlist Error",
+        "rule": "Import Changes",
+        "firstObject": "Schematic Netlist",
+        "secondObject": "PCB Netlist"
+      }
+    ],
+    "copperRegionFilled": null,
+    "copperRegionNote": "The anonymous sample has no copper pours.",
+    "schematicToPcbImport": {
+      "result": true,
+      "saved": true,
+      "reopened": true,
+      "geometryAndPinsEqual": true,
+      "beforeRules": [
+        [
+          "Netlist Error",
+          "Import Changes"
+        ]
+      ],
+      "afterRules": [
+        [
+          "Netlist Error",
+          "Import Changes"
+        ]
+      ]
+    }
+  },
+  "mcp": {
+    "desktopDirectCode": "MCP_NOT_SUPPORTED",
+    "cliAdapter": "lceda-desktop-cli",
+    "protocol": "2025-06-18",
+    "tools": 6,
+    "sessionMatched": true,
+    "project": "ai-resistor-link"
+  },
+  "easyedaApi": {
+    "revision": "0394d633a54f62979544dc0006df5d26efc424d5",
+    "version": "1.1.86",
+    "installedWithNpmCi": true,
+    "wsImport": true,
+    "bridgeService": "easyeda-bridge",
+    "health": "ok",
+    "connectedWindowsEnumerated": true
+  },
+  "systemLibrary": {
+    "searchBySupplierId": "C25804",
+    "searchByPart": "0603WAF1002T5E",
+    "returnedSupplierId": "C25804",
+    "returnedManufacturerPart": "0603WAF1002T5E",
+    "returnedFootprint": "R0603",
+    "deviceSymbolAndFootprintIdsPresent": true
+  }
+}

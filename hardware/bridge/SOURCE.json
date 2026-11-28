@@ -1,0 +1,13 @@
+{
+  "bridge_commit": "0a985e75afdc9e2780da768bb590712ccbd4439a",
+  "bridge_path": "eext/lpiot-routing-check/bridge/bridge.mjs",
+  "adjustment": "Only ws import changed to ./vendor/ws/wrapper.mjs for offline startup",
+  "extension_license": "../upstream/eext/lpiot-routing-check/LICENSE",
+  "websocket": {
+    "name": "ws",
+    "version": "8.21.1",
+    "url": "https://registry.npmjs.org/ws/-/ws-8.21.1.tgz",
+    "integrity": "sha512-+0NTnW77fFN/DjQi6k/Sq/Yvk4Sgajw7urW8V+asjXnRgDs9gyGkdb7EzgfhA4goXsRIZKE28fzIXBHEzhuiWw==",
+    "license": "vendor/ws/LICENSE"
+  }
+}

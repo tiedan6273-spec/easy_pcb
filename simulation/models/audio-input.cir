@@ -1,0 +1,27 @@
+* DAC low-pass and tuner paths through coupling, analog switch and amplifier input.
+.param filter_ohm=2200 filter_f=3.3e-9 coupling_f=1e-6 bias_ohm=47000
+.param switch_ohm=0.65 input_ohm=18000 fm_ohm=100
+Vt src 0 AC 1
+Rt src lp {filter_ohm}
+Ct lp 0 {filter_f}
+C1 lp tf {coupling_f}
+Rb tf 0 {bias_ohm}
+Rsw tf sel {switch_ohm}
+C2 sel out {coupling_f}
+Ri out 0 {input_ohm}
+Vf fm 0 AC 1
+Rf fm analog {fm_ohm}
+C3 analog fac {coupling_f}
+Rb2 fac 0 {bias_ohm}
+Rsw2 fac fsw {switch_ohm}
+C4 fsw fout {coupling_f}
+Ri2 fout 0 {input_ohm}
+.control
+set wr_singlescale
+set wr_vecnames
+set numdgt=12
+ac dec 100 5 200k
+wrdata wave.dat db(v(out)) db(v(fout)) db(v(lp))
+quit
+.endc
+.end

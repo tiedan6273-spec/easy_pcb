@@ -1,0 +1,24 @@
+* Remote load step. R/L are round-trip harness values; board return ideal.
+.param rail_v=3.3 ripple_peak_v=0.005 ripple_hz=2250000 source_ohm=0.025
+.param board_ohm=0.0204733586725 board_cap_f=14e-6 board_esr_ohm=0.008
+.param wire_ohm=0.085 wire_h=0.25e-6 local_cap_f=4.7e-6 local_esr_ohm=0.035
+.param idle_a=0.25 peak_a=0.60 edge_s=2e-6
+Vs src 0 SIN({rail_v} {ripple_peak_v} {ripple_hz})
+Rsource src board {source_ohm}
+Rd board bc {board_esr_ohm}
+Cd bc 0 {board_cap_f}
+Rboard board hdr {board_ohm}
+Rwire hdr cable {wire_ohm}
+Lwire cable out {wire_h}
+Resr out cap {local_esr_ohm}
+Cremote cap 0 {local_cap_f}
+Iload out 0 PULSE({idle_a} {peak_a} 20u {edge_s} {edge_s} 60u 200u)
+.control
+set wr_singlescale
+set wr_vecnames
+set numdgt=12
+tran 8n 110u 0 8n
+wrdata wave.dat v(out)
+quit
+.endc
+.end

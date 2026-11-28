@@ -1,0 +1,15 @@
+* Static allocation. Scan load from zero to load_w. Node voltages encode W and A.
+.param input_v=12 limit_a=4.05 efficiency=0.90 battery_v=7.4 max_charge_a=0.96 load_w=44.83
+Vfraction fraction 0 0
+Bload load 0 V={load_w*v(fraction)}
+Bcharge charge 0 V={min(max_charge_a,max(0,(input_v*limit_a*efficiency-v(load))/battery_v))}
+Bdeficit deficit 0 V={max(0,v(load)-input_v*limit_a*efficiency)}
+.control
+set wr_singlescale
+set wr_vecnames
+set numdgt=12
+dc Vfraction 0 1 .01
+wrdata wave.dat v(load) v(charge) v(deficit)
+quit
+.endc
+.end
