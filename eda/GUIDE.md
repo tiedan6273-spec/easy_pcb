@@ -2,6 +2,8 @@
 
 本页命令从解压后的 `pcb-design-workbench` 目录运行。离线生成已有预设器件的工程只需 Node.js；与桌面客户端交互需要安装嘉立创 EDA 专业版。迁移推荐 Node.js 22 LTS 或更高版本，首版使用 Node.js 24.21.0、Windows 和嘉立创桌面 4.1.60。使用上游官方器件库搜索、导入、自动布线或截图工具时，安装上游验证的桌面 4.1.94 或更新兼容版。[客户端下载](https://lceda.cn/page/download) · [Node.js 下载](https://nodejs.org/en/download) · [上游 CLI 说明](generator/docs/cli.md)
 
+PCB 画布看不到铺铜、出现白色高亮或反复提示 Bridge 重连时，先用[显示与连接排查](显示与连接排查.md)核对交付文件、视图和本地服务。
+
 ## 第一次生成并打开样板
 
 ```powershell

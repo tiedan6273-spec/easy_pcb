@@ -8,13 +8,12 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.error import URLError
-from urllib.request import ProxyHandler, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "simulation"))
+sys.path.insert(0, str(ROOT / "eda"))
+from gateway import gateway_status, local_health
 from run import find_ngspice
 
 
@@ -40,16 +39,6 @@ def output(binary, *args):
         return (run.stdout + run.stderr).decode("utf-8", errors="replace").strip()
     except (OSError, subprocess.TimeoutExpired):
         return ""
-
-
-def local_health(port):
-    try:
-        opener = build_opener(ProxyHandler({}))
-        with opener.open(f"http://127.0.0.1:{port}/health", timeout=0.8) as reply:
-            data = json.load(reply)
-        return data if isinstance(data, dict) else {}
-    except (ValueError, OSError, URLError):
-        return {}
 
 
 def main():
@@ -101,10 +90,10 @@ def main():
             else:
                 issues.append("原生 CLI 未报告已连接，打开客户端并检查服务，再运行 --desktop")
     if args.bridges:
-        with ThreadPoolExecutor(max_workers=10) as pool:
-            gateways = list(pool.map(local_health, range(49620, 49630)))
-        matches = [x for x in gateways if x.get("service") == "easyeda-bridge"]
-        print("通用 Gateway 已连窗口数", sum(x.get("edaWindowCount", 0) for x in matches))
+        gateway = gateway_status()
+        state = {"service_missing": "未找到服务", "waiting_for_editor": "等待编辑器接入",
+                 "connected": "已连接"}[gateway["state"]]
+        print("通用 Gateway", state, "已连窗口数", sum(x["windows"] for x in gateway["services"]))
         port = int(os.environ.get("LPIOT_HTTP_PORT", "49732"))
         info = local_health(port)
         print("布线扩展 HTTP 模式", "已连扩展" if info.get("extension") is True else "未查到已连接的扩展")
