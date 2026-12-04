@@ -26,10 +26,10 @@
   /** 1 oz 铜的片电导（S/□）。 */
   C.sheetG = (oz) => (oz * C.OZ_UM * 1e-6) / C.CU_RHO;
   /** 按 IPC-2221 求通过 I(A) 时的最小线宽（mm）。 */
-  C.ipcWidth = (I, oz = 1, internal = false) => {
+  C.ipcWidth = (I, oz = 1, internal = false, rise = C.IPC_DT) => {
     if (!(I > 0)) return 0;
     const k = internal ? C.IPC_K_INT : C.IPC_K_EXT;
-    const A = Math.pow(I / (k * Math.pow(C.IPC_DT, 0.44)), 1 / 0.725); // mil²
+    const A = Math.pow(I / (k * Math.pow(rise, 0.44)), 1 / 0.725); // mil²
     const tMil = oz * 1.378;
     return (A / tMil) * 0.0254;
   };

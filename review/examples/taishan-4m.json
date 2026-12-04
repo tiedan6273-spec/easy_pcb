@@ -1,0 +1,163 @@
+{
+  "board_sha256": "62313e24efb85c5032ecdde5fc29398115207c705b3a8c24a647dee279f62b61",
+  "chains": [
+    {
+      "name": "PCIe 3.0 TX0 P",
+      "pins": [
+        "U139/D32",
+        "C668/1",
+        "C668/2",
+        "U95/49"
+      ]
+    },
+    {
+      "name": "PCIe 3.0 TX0 N",
+      "pins": [
+        "U139/D33",
+        "C667/1",
+        "C667/2",
+        "U95/47"
+      ]
+    },
+    {
+      "name": "M.2 REFCLK P",
+      "pins": [
+        "U93/20",
+        "R322/1",
+        "R322/2",
+        "U95/55"
+      ]
+    },
+    {
+      "name": "M.2 REFCLK N",
+      "pins": [
+        "U93/19",
+        "R323/1",
+        "R323/2",
+        "U95/53"
+      ]
+    }
+  ],
+  "byte_groups": [
+    {
+      "name": "LPDDR5 CH0 A 字节 0",
+      "devices": [
+        "U139",
+        "U143"
+      ],
+      "signals": {
+        "DQ0": "DDR_CH0_DQ0_A",
+        "DQ1": "DDR_CH0_DQ1_A",
+        "DQ2": "DDR_CH0_DQ2_A",
+        "DQ3": "DDR_CH0_DQ3_A",
+        "DQ4": "DDR_CH0_DQ4_A",
+        "DQ5": "DDR_CH0_DQ5_A",
+        "DQ6": "DDR_CH0_DQ6_A",
+        "DQ7": "DDR_CH0_DQ7_A",
+        "DM0": "DDR_CH0_DM0_A",
+        "DQS0P": "DDR_CH0_DQS0P_A",
+        "DQS0N": "DDR_CH0_DQS0N_A",
+        "WCK0P": "DDR_CH0_WCK0P_A",
+        "WCK0N": "DDR_CH0_WCK0N_A"
+      },
+      "checks": [
+        {
+          "name": "读选通对内偏斜",
+          "roles": [
+            "DQS0P",
+            "DQS0N"
+          ]
+        },
+        {
+          "name": "写时钟对内偏斜",
+          "roles": [
+            "WCK0P",
+            "WCK0N"
+          ]
+        }
+      ]
+    }
+  ],
+  "rails": [
+    {
+      "net": "VDD_CPU_BIG0_S0",
+      "ground_net": "GND",
+      "pins": {
+        "vin": "U7/D1",
+        "regulator_output": "U8/2",
+        "load_ball": "U139/M16",
+        "load_probe": "C12/2",
+        "probe_ground": "C12/1",
+        "sense": "U7/A4",
+        "enable": "U7/A2",
+        "trigger_probe": "R92/2",
+        "enable_bias_feed": "R92/1"
+      },
+      "enable_source": "第17页 BIG/NPU_EN。R92/1 接 VCC_3V3_S3，核对 R92、R93 装配状态及电源模式。",
+      "trigger": "冷启动时用 R92/2 的 EN 上升沿单次触发；若使能常高，用上游电源上升沿；负载阶跃用负载门控/电流探头触发。",
+      "measurement": "同一次采集比较电感输出端、负载旁电容及 EN，电压各自以就近地作参考，记录 VIN、DVFS 档位、探头衰减、带宽、时基和探点可达性。",
+      "acceptance_source": "按该档位的 RK3588 电源要求和降压器规格填写电压容差、过冲、下冲、建立时间和轨间顺序。",
+      "acceptance_limits": null
+    },
+    {
+      "net": "VDD_CPU_BIG1_S0",
+      "ground_net": "GND",
+      "pins": {
+        "vin": "U9/D1",
+        "regulator_output": "U10/2",
+        "load_ball": "U139/K23",
+        "load_probe": "C22/2",
+        "probe_ground": "C22/1",
+        "sense": "U9/A4",
+        "enable": "U9/A2",
+        "trigger_probe": "R92/2",
+        "enable_bias_feed": "R92/1"
+      },
+      "enable_source": "第17页 BIG/NPU_EN。R92/1 接 VCC_3V3_S3，核对 R92、R93 装配状态及电源模式。",
+      "trigger": "冷启动时用 R92/2 的 EN 上升沿单次触发；若使能常高，用上游电源上升沿；负载阶跃用负载门控/电流探头触发。",
+      "measurement": "同一次采集比较电感输出端、负载旁电容及 EN，电压各自以就近地作参考，记录 VIN、DVFS 档位、探头衰减、带宽、时基和探点可达性。",
+      "acceptance_source": "按该档位的 RK3588 电源要求和降压器规格填写电压容差、过冲、下冲、建立时间和轨间顺序。",
+      "acceptance_limits": null
+    },
+    {
+      "net": "VDD_NPU_S0",
+      "ground_net": "GND",
+      "pins": {
+        "vin": "U3/D1",
+        "regulator_output": "U12/2",
+        "load_ball": "U139/AB21",
+        "load_probe": "C58/2",
+        "probe_ground": "C58/1",
+        "sense": "U3/A4",
+        "enable": "U3/A2",
+        "trigger_probe": "R92/2",
+        "enable_bias_feed": "R92/1"
+      },
+      "enable_source": "第17页 BIG/NPU_EN。R92/1 接 VCC_3V3_S3，核对 R92、R93 装配状态及电源模式。",
+      "trigger": "冷启动时用 R92/2 的 EN 上升沿单次触发；若使能常高，用上游电源上升沿；负载阶跃用负载门控/电流探头触发。",
+      "measurement": "同一次采集比较电感输出端、负载旁电容及 EN，电压各自以就近地作参考，记录 VIN、DVFS 档位、探头衰减、带宽、时基和探点可达性。",
+      "acceptance_source": "按该档位的 RK3588 电源要求和降压器规格填写电压容差、过冲、下冲、建立时间和轨间顺序。",
+      "acceptance_limits": null
+    }
+  ],
+  "copper_sections": [
+    {
+      "net": "VCC5V0_SYS",
+      "id": "77069cc13718b326",
+      "cases": [
+        {
+          "rms_a": 1,
+          "peak_a": 1,
+          "allow_rise_c": 10,
+          "source": "均匀截面、20 ℃、假设持续支路电流"
+        },
+        {
+          "rms_a": 2,
+          "peak_a": 2,
+          "allow_rise_c": 10,
+          "source": "均匀截面、20 ℃、假设持续支路电流"
+        }
+      ]
+    }
+  ]
+}

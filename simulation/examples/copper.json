@@ -1,5 +1,5 @@
 {
-  "description": "Synthetic reference reduced copper paths and geometry coupon example (trace + two parallel vias).",
+  "description": "Reference reduced copper paths from the archived board. Geometry example uses an independent synthetic trace and two parallel vias.",
   "paths": [
     {
       "name": "battery",
@@ -235,5 +235,6 @@
       "shunt_ohm": 0.01,
       "series_pickup_ohm": 0.001
     }
-  ]
+  ],
+  "parameter_source_sha256": "a1a6936eefa5146e4fc69c816431e682c4a100d251b18854a655ed6138179497"
 }

@@ -12,9 +12,10 @@ MM_PER_MIL = 0.0254
 EPS = 1e-6  # coordinate round-off in mm; do not bridge an actual copper gap
 
 
-def native(path, selected):
+def documents(path, wanted):
+    """Read one snapshot. wanted maps document types to record types (None means all)."""
     raw = path.read_bytes()
-    boards = {}
+    docs = {name: {} for name in wanted}
     active = None
     for line in raw.decode("utf-8-sig").splitlines():
         if not line.strip():
@@ -25,18 +26,30 @@ def native(path, selected):
         kind = head["type"]
         if kind == "DOCHEAD":
             info = json.loads(body)
-            active = boards.setdefault(info["uuid"], {}) if info.get("docType") == "PCB" else None
-        elif active is not None and "id" in head:
+            dtype = info.get("docType")
+            active = docs[dtype].setdefault(info["uuid"], {}) if dtype in wanted else None
+        elif active is not None and "id" in head and (wanted[dtype] is None or kind in wanted[dtype]):
             key = (kind, head["id"])
             ticket = head.get("ticket", 0)
             if key not in active or ticket >= active[key][0]:
                 active[key] = (ticket, body)
+    result = {kind: {uid: [(t, key, json.loads(body)) for (t, key), (_, body) in records.items() if body]
+                     for uid, records in group.items()} for kind, group in docs.items()}
+    return result, hashlib.sha256(raw).hexdigest()
+
+
+def select_board(boards, selected):
     if selected is None and len(boards) == 1:
         selected = next(iter(boards))
     if selected not in boards:
         raise ValueError(f"请选择 PCB UUID，文件内可选 {list(boards)}")
-    rows = [(kind, key, json.loads(body)) for (kind,key), (_,body) in boards[selected].items() if body]
-    return rows, selected, hashlib.sha256(raw).hexdigest()
+    return boards[selected], selected
+
+
+def native(path, selected):
+    docs, digest = documents(path, {"PCB": None})
+    rows, selected = select_board(docs["PCB"], selected)
+    return rows, selected, digest
 
 
 def inventory(rows, net):

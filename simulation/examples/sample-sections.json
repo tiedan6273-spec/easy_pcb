@@ -14,15 +14,15 @@
     ]
   ],
   "single_nets": [
-    "RF_50OHM",
+    "ESP_RF",
     "RF_LINE",
     "ANT_24G"
   ],
   "pairs": [
     {
       "nets": [
-        "USB_DP",
-        "USB_DM"
+        "ESP_DP",
+        "ESP_DM"
       ],
       "gap_search_mm": [
         0.12,
@@ -31,8 +31,18 @@
     },
     {
       "nets": [
-        "DIFF_A_P",
-        "DIFF_A_N"
+        "USB_ISO_DP",
+        "USB_ISO_DM"
+      ],
+      "gap_search_mm": [
+        0.12,
+        1
+      ]
+    },
+    {
+      "nets": [
+        "ESP_CONN_DP",
+        "ESP_CONN_DM"
       ],
       "gap_search_mm": [
         0.12,

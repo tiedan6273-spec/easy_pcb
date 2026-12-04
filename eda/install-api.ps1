@@ -27,6 +27,7 @@ try {
     $head = & $git rev-parse HEAD
     if ($LASTEXITCODE -ne 0 -or $head -ne $revision) { throw "Unexpected source revision: $head" }
     Invoke-Checked $npm @('ci','--ignore-scripts','--no-audit','--no-fund')
+    Invoke-Checked $node @((Join-Path $PSScriptRoot 'repair-bridge-select.mjs'), $target)
     Invoke-Checked $node @('--check','scripts/bridge-server.mjs')
     Invoke-Checked $node @('--input-type=module','-e',"await import('ws')")
     Write-Output "Installed EasyEDA API $revision in $target"

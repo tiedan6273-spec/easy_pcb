@@ -20,7 +20,7 @@
   const fmt = (v, d = 1) => (v == null || !Number.isFinite(v) ? '—' : (+v).toFixed(d));
   const KIND = { dc: '直流', switching: '开关', rf: '射频' };
   const SUP = { plane: '整层电源平面', route: '走线（按候选路径估计）', copper: '实际铜皮' };
-  const RET = { image: '贴着去程走（高频）', plane: '在地平面上扩散（直流）', detour: '被缺口挡住，绕行', route: '走线（没有整层地）', copper: '实际地铜皮' };
+  const RET = { image: '贴着去程走（高频）', plane: '在地平面上扩散（直流）', detour: '被缺口挡住，绕行', route: '走线（没有整层地）', copper: '实际地铜皮', incomplete: '地铜回路待核' };
   const store = { get(k, d) { try { const v = localStorage.getItem('lv:' + k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('lv:' + k, v); } catch (e) { /* 忽略 */ } } };
 
   const App = {
@@ -225,15 +225,18 @@
     renderCurrentRight(r) {
       const l = this.sum.loads[this.sel.load];
       const rows = [
-        ['电流', `平均 ${fmt(l.i_avg_ma, 2)} mA，峰值 ${fmt(l.i_peak_ma, 1)} mA（${KIND[l.kind] || l.kind}）`],
+        ['电流', `平均 ${fmt(r.I != null ? r.I*1000 : l.i_avg_ma,2)} mA，峰值 ${fmt(r.Ipk != null ? r.Ipk*1000 : l.i_peak_ma,1)} mA`],
+        r.Irms != null ? ['铜损用有效值', `${fmt(r.Irms*1000,2)} mA · ${r.currentBasis}`] : null,
+        r.widthBasis ? ['线宽计算范围',r.widthBasis] : null,
         ['去程', SUP[r.supMode] || r.supMode],
         ['回流', RET[r.retMode] || r.retMode],
         ['去程长度', `${fmt(r.supLen)} mm`],
         r.loopArea != null ? ['回路面积', `${fmt(r.loopArea)} mm²`] : null,
         r.hfLoop != null ? ['高频小回路', `${fmt(r.hfLoop, 2)} mm²（最近的去耦电容）`] : null,
         r.corridor != null ? ['通道最窄', `${fmt(r.corridor, 2)} mm`] : null,
-        ['建议线宽', `≥ ${fmt(r.wReq, 2)} mm`],
-        r.dropV != null ? ['直流压降', `${fmt(r.dropV * 1000, 3)} mV`] : null,
+        r.stage === 'R' ? ['约束最紧的铜段', r.widthLimit ? `L${r.widthLimit.layer} · ${r.widthLimit.net} · ${r.widthLimit.oz} oz · 允许温升 ${r.widthLimit.allowRiseC} ℃ · 实宽 ${fmt(r.widthLimit.w,2)} / 初筛 ${fmt(r.wReq,2)} mm` : '无可采样线段'] : ['建议线宽', `≥ ${fmt(r.wReq,2)} mm`],
+        r.dropV != null ? ['平均电流压降', `${fmt(r.dropV*1000,3)} mV${r.retMode==='incomplete' ? '（仅去程）' : ''}`] : null,
+        r.peakDropV != null ? ['单负载峰值回路压降', `${fmt(r.peakDropV*1000,3)} mV`] : null,
         r.spread != null ? ['路径不确定度', `约 ±${fmt(r.spread, 1)} mm（候选路径的离散程度）`] : null,
       ].filter(Boolean);
       put($('right'), 
@@ -390,6 +393,9 @@
       put($('right'), 
         h('h3', {}, '温度'),
         kv([['环境', `${fmt(base.ta, 1)} °C`], ['总功耗', `${fmt(base.P * 1000, 0)} mW`], ['板面最高', `无散热 ${fmt(base.tmax, 1)} °C · 有散热 ${fmt(cfg.tmax, 1)} °C`], ['能量核对', `散出 ${fmt(cfg.loss * 1000, 1)} mW / 输入 ${fmt(cfg.P * 1000, 1)} mW`]]),
+        cfg.copperByLayerW?.length ? kv([['热模型', cfg.model], ['各层铜损', cfg.copperByLayerW.map((w,l)=>`L${l+1} ${fmt(w*1000,2)} mW`).join(' · ')],
+          ['电流依据',cfg.copperNotes.join('、')], ...(cfg.layerMaxC ? [['各层最高估温',cfg.layerMaxC.map((t,l)=>`L${l+1} ${fmt(t,1)} ℃`).join(' · ')]] : []),
+          ...(cfg.missingCopper.length ? [['未计入的铜路',cfg.missingCopper.join('、')]] : [])]) : null,
         h('h4', {}, '器件结温（无散热 → 有散热）'),
         kv(base.parts.map((q) => { const c = cfg.parts.find((x) => x.ref === q.ref); return [q.ref, `${fmt(q.tj, 1)} → ${fmt(c ? c.tj : null, 1)} °C（板 ${fmt(c ? c.tb : q.tb, 1)} °C，上限 ${q.tjmax} °C）`]; })),
         this.findingsBox(cfg.findings),

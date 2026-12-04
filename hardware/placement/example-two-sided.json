@@ -1,0 +1,167 @@
+{
+  "frame": "顶视，封装取顶装时局部坐标，单位 mm",
+  "region": [
+    0,
+    0,
+    10,
+    10
+  ],
+  "grid_mm": 1,
+  "gap_mm": 0.15,
+  "board_thickness_mm": 1.6,
+  "obstacles": [
+    {
+      "bounds": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "side": "both"
+    }
+  ],
+  "parts": {
+    "Ctop": {
+      "side": "top",
+      "bounds": [
+        -1,
+        -0.7,
+        1,
+        0.7
+      ],
+      "pads": {
+        "1": [
+          -0.55,
+          0.1,
+          "VIN"
+        ],
+        "2": [
+          0.55,
+          0.1,
+          "GND"
+        ]
+      },
+      "start": [
+        5,
+        5,
+        0
+      ],
+      "turns": [
+        0
+      ],
+      "max_shift_mm": 0,
+      "pad_shapes": [
+        [
+          "1",
+          -0.55,
+          0.1,
+          0.4,
+          0.5,
+          0,
+          "VIN"
+        ],
+        [
+          "2",
+          0.55,
+          0.1,
+          0.4,
+          0.5,
+          0,
+          "GND"
+        ]
+      ]
+    },
+    "Cback": {
+      "sides": [
+        "top",
+        "bottom"
+      ],
+      "bounds": [
+        -1,
+        -0.7,
+        1,
+        0.7
+      ],
+      "pads": {
+        "1": [
+          -0.55,
+          0.1,
+          "VIN"
+        ],
+        "2": [
+          0.55,
+          0.1,
+          "GND"
+        ]
+      },
+      "start": [
+        5,
+        5,
+        0
+      ],
+      "turns": [
+        0
+      ],
+      "max_shift_mm": 0,
+      "pad_shapes": [
+        [
+          "1",
+          -0.55,
+          0.1,
+          0.4,
+          0.5,
+          0,
+          "VIN"
+        ],
+        [
+          "2",
+          0.55,
+          0.1,
+          0.4,
+          0.5,
+          0,
+          "GND"
+        ]
+      ]
+    }
+  },
+  "anchors": {},
+  "transitions": [
+    {
+      "id": "V_IN",
+      "net": "VIN",
+      "xy": [
+        3.5,
+        5
+      ],
+      "diameter_mm": 0.65
+    },
+    {
+      "id": "V_GND",
+      "net": "GND",
+      "xy": [
+        6.5,
+        5
+      ],
+      "diameter_mm": 0.65
+    }
+  ],
+  "paths": [
+    {
+      "name": "去回路径",
+      "group": "loop",
+      "loop": true,
+      "pins": [
+        "Ctop.1",
+        "Cback.1",
+        "Cback.2",
+        "Ctop.2"
+      ]
+    }
+  ],
+  "profiles": {
+    "固定同中心投影": {
+      "loop": 1
+    }
+  }
+}

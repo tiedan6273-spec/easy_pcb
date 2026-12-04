@@ -50,6 +50,7 @@
       if (v.loads.length) defaults.push('loads');
     }
     for (const l of v.loads) {
+      if (l.i_peak_ma == null) l._peakDefault = true;
       l.i_peak_ma = l.i_peak_ma ?? (l.i_avg_ma || 0) * 3;
       l.kind = l.kind || 'dc';
       if (!l.net) { const n = powerNets.find((nn) => nn.pins.some(([r, q]) => r === l.part && q === l.pin)); l.net = n ? n.name : (powerNets[0] && powerNets[0].name); }

@@ -2,67 +2,27 @@
 import argparse
 from itertools import permutations
 import hashlib
-import heapq
 import json
 import math
 from pathlib import Path
 import numpy as np
-from shapely import Point, LineString, box, contains_xy, union_all
-from shapely.affinity import rotate, translate
+from shapely import Point, LineString, box, union_all
+from shapely.affinity import rotate, scale, translate
 
-def coordinates(pt, xs, ys):
-    i,j=pt
-    return float(xs[j]),float(ys[i])
+from place import faces, obstacle_items, tool_bounds
+
+from octilinear import route
+
 
 def trial(start, end, barrier, grid):
-    xs, ys, xx, yy, pitch = grid
-    # Expand half a diagonal so any adjacent grid edge outside the mask is also clear.
-    mask = contains_xy(barrier.buffer(pitch/math.sqrt(2)+1e-6),xx,yy)
-    def visible_neighbours(point):
-        sq = (xx-point[0])**2 + (yy-point[1])**2
-        values = np.argwhere((~mask) & (sq < 0.9**2))
-        return {tuple(v): math.dist(point,coordinates(v, xs, ys)) for v in values
-                if LineString([point,coordinates(v, xs, ys)]).disjoint(barrier)}
-    if LineString([start,end]).disjoint(barrier):
-        return [start,end]
-    first, last = visible_neighbours(start), visible_neighbours(end)
-    queue = [(v+math.dist(coordinates(n, xs, ys),end),v,n) for n,v in first.items()]
-    heapq.heapify(queue)
-    costs,parents=first.copy(),{}
-    while queue:
-        _, cost, node = heapq.heappop(queue)
-        if cost > costs[node]+1e-8:
-            continue
-        if node in last:
-            reverse = [end,coordinates(node, xs, ys)]
-            while node in parents:
-                node=parents[node]
-                reverse.append(coordinates(node, xs, ys))
-            pts=[start,*reversed(reverse)]
-            # Shortcut only when the exact finite-width corridor still fits.
-            short=[pts[0]]
-            i=0
-            while i<len(pts)-1:
-                j=len(pts)-1
-                while j>i+1 and not LineString([pts[i],pts[j]]).disjoint(barrier):
-                    j-=1
-                short.append(pts[j])
-                i=j
-            assert LineString(short).disjoint(barrier)
-            return short
-        i,j=node
-        for di,dj in ((0,1),(0,-1),(1,0),(-1,0),(1,1),(-1,1),(1,-1),(-1,-1)):
-            u,v=i+di,j+dj
-            if not (0<=u<len(ys) and 0<=v<len(xs)) or mask[u,v]:
-                continue
-            new=cost+pitch*math.hypot(di,dj)
-            if new+1e-8<costs.get((u,v),math.inf):
-                costs[u,v]=new
-                parents[u,v]=node
-                heapq.heappush(queue,(new+math.dist(coordinates((u,v), xs, ys),end),new,(u,v)))
-    return None
+    xs, ys, _, _, pitch = grid
+    return route(start, end, barrier, (xs[0], ys[0], xs[-1], ys[-1]), pitch)
 
-def solve(data, poses, width, gap, pitch):
+
+def solve(data, poses, width, gap, pitch, sides=None):
+    sides = sides or {ref: part.get("side", "top") for ref, part in data["parts"].items()}
+    if set(sides) != set(poses) or any(side not in ("top", "bottom") for side in sides.values()):
+        raise ValueError("候选器件与板面记录不一致")
     xmin, ymin, xmax, ymax = data["region"]
     xs = np.arange(xmin + width/2, xmax - width/2, pitch)
     ys = np.arange(ymin + width/2, ymax - width/2, pitch)
@@ -71,18 +31,25 @@ def solve(data, poses, width, gap, pitch):
     xx, yy = np.meshgrid(xs, ys)
     grid = xs, ys, xx, yy, pitch
     pads, shapes = {}, []
-    boxes = [box(*r) for r in data['obstacles']]
-    envelopes=[]
+    boxes = [(box(*r), layers) for r, layers in obstacle_items(data)]
+    envelopes = list((g, g, layers) for g, layers in boxes)
     for ref,(x,y,t) in poses.items():
         part=data['parts'][ref]
+        side = sides[ref]
+        occupied = faces("both" if part.get("through") else side)
         def transform(g):
+            if side == "bottom":
+                g = scale(g, 1, -1, origin=(0,0))
             return translate(rotate(g,t*90,origin=(0,0)),x,y)
         envelope=transform(box(*part['bounds']))
-        if not box(*data["region"]).covers(envelope):
+        access = transform(box(*tool_bounds(part)))
+        if not box(*data["region"]).covers(access):
             raise ValueError(f"Outside placement region: {ref}")
-        if any(envelope.overlaps(other) or envelope.intersection(other).area>1e-10 or envelope.distance(other)<data["gap_mm"]-1e-8 for other in boxes+envelopes):
-            raise ValueError(f"Footprint clearance violation: {ref}")
-        envelopes.append(envelope)
+        for other, other_access, layers in envelopes:
+            if occupied.intersection(layers) and (envelope.distance(other)<data["gap_mm"]-1e-8
+                    or access.intersection(other).area>1e-10 or envelope.intersection(other_access).area>1e-10):
+                raise ValueError(f"Footprint clearance violation: {ref}")
+        envelopes.append((envelope, access, occupied))
         shapes_for_part = part["pad_shapes"]
         if {str(row[0]) for row in shapes_for_part} != set(part["pads"]):
             raise ValueError(f"Incomplete trial pad geometry for {ref}")
@@ -92,17 +59,43 @@ def solve(data, poses, width, gap, pitch):
                 raise ValueError(f"Inconsistent trial pad {ref}.{num}")
             g=rotate(box(dx-w/2,dy-h/2,dx+w/2,dy+h/2),a,origin=(dx,dy))
             pt=transform(Point(dx,dy))
-            pads[ref+"."+num] = (pt.x,pt.y),net
-            shapes.append((transform(g),net))
+            pads[ref+"."+str(num)] = (pt.x,pt.y),net
+            shapes.append((transform(g), net, occupied if part.get("through") else {side}))
     loops=[p for p in data['paths'] if p.get('loop')]
     if not loops:
         raise ValueError("Specify at least one closed path")
     for loop in loops:
         refs = [n.rsplit(".", 1)[0] for n in loop["pins"]]
-        if len(refs) != 6 or any((refs[j] == refs[(j+1)%6]) != bool(j%2) for j in range(6)):
-            raise ValueError("This trial supports three-component loops starting with an external connection")
+        if len(refs) < 3:
+            raise ValueError("闭合回路至少需要三个端点")
         if any(n not in pads for n in loop["pins"]):
             raise ValueError("Provide pad shapes for every loop endpoint")
+    region = box(*data["region"])
+    transitions = data.get("transitions", [])
+    for via in transitions:
+        annulus = Point(via["xy"]).buffer(via["diameter_mm"]/2)
+        if not region.covers(annulus) or any(annulus.distance(g) < gap for g, _ in boxes):
+            raise ValueError(f"跨面过孔越界或碰禁区 {via['id']}")
+        if any(annulus.distance(g) < gap for g, net, _ in shapes if net != via["net"]):
+            raise ValueError(f"跨面过孔与异网铜冲突 {via['id']}")
+        shapes.append((annulus, via["net"], faces("both")))
+
+    def layer_leg(start, end, face, net, tracks):
+        foreign = [g for g, layers in boxes if face in layers]
+        foreign += [g for g, n, layers in shapes+tracks if n != net and face in layers]
+        barrier = union_all(foreign).buffer(width/2+gap+0.001, quad_segs=12)
+        if start == end:
+            if barrier.intersects(Point(start)):
+                return None
+            return [start], Point(start).buffer(width/2)
+        path = trial(start, end, barrier, grid)
+        if not path:
+            return None
+        trace = LineString(path).buffer(width/2, quad_segs=16)
+        if not region.covers(trace) or any(trace.distance(g) < gap-1e-5 for g in foreign):
+            raise ValueError("Trial copper failed continuous geometry verification")
+        return path, trace
+
     # Try component orders in each direction. Choose completion first, then total external length.
     best=None
     for order, perm in ((o,perm) for o in (loops,list(reversed(loops))) for perm in permutations(range(3))):
@@ -112,26 +105,50 @@ def solve(data, poses, width, gap, pitch):
             names=p["pins"]
             edges=list(zip(names,names[1:]+names[:1]))
             segments=[None]*len(edges)
-            for j in [i for k in perm for i in (2*k,2*k+1)]:
+            indices = [i for k in perm for i in (2*k, 2*k+1)] if len(edges) == 6 else range(len(edges))
+            for j in indices:
                 a,b=edges[j]
                 pa,na=pads[a]
                 pb,nb=pads[b]
                 internal=a.rsplit('.', 1)[0]==b.rsplit('.', 1)[0]
                 geometry=[pa,pb]
                 if not internal:
-                    assert na==nb,(a,b)
-                    foreign=boxes+[g for g,net in shapes+tracks if net!=na]
-                    barrier=union_all(foreign).buffer(width/2+gap+0.001,quad_segs=12)
-                    geometry=trial(pa,pb,barrier,grid)
-                    if geometry:
-                        trace=LineString(geometry).buffer(width/2,quad_segs=16)
-                        if not box(*data["region"]).covers(trace) or any(trace.distance(g)<gap-1e-5 for g in foreign):
-                            raise ValueError("Trial copper failed continuous geometry verification")
-                        tracks.append((trace,na))
-                segments[j]=dict(a=a,b=b,internal=internal,points=geometry)
+                    if na != nb:
+                        raise ValueError(f"端点异网 {a}, {b}")
+                    sa, sb = sides[a.rsplit(".",1)[0]], sides[b.rsplit(".",1)[0]]
+                    options = [None] if sa == sb else [v for v in transitions if v["net"] == na]
+                    best_route = None
+                    for via in options:
+                        mid = tuple(via["xy"]) if via else None
+                        legs = [(pa,mid,sa), (mid,pb,sb)] if via else [(pa,pb,sa)]
+                        traces, pieces, length = [], [], 0.
+                        for start, end, face in legs:
+                            leg = layer_leg(start, end, face, na, tracks)
+                            if leg is None:
+                                break
+                            pts, trace = leg
+                            pieces.append({"side": face, "points": pts})
+                            traces.append((trace, na, {face}))
+                            length += sum(math.dist(u,v) for u,v in zip(pts, pts[1:]))
+                        else:
+                            if best_route is None or length < best_route[0]:
+                                best_route = (length, traces, pieces, via)
+                    if best_route is None:
+                        segments[j] = dict(a=a,b=b,internal=False,points=None,reason="同网分面路径未走通")
+                        continue
+                    _, traces, pieces, via = best_route
+                    tracks.extend(traces)
+                    geometry = list(pieces[0]["points"])
+                    if via:
+                        geometry.extend(pieces[1]["points"][1:])
+                    segments[j] = dict(a=a,b=b,internal=False,points=geometry,pieces=pieces,
+                                       via=via["id"] if via else None, barrel_mm=data["board_thickness_mm"] if via else 0)
+                else:
+                    segments[j] = dict(a=a,b=b,internal=True,points=geometry)
             results[p["name"]]=segments
         missing=sum(not s["points"] for segs in results.values() for s in segs)
-        length=sum(LineString(s["points"]).length for segs in results.values() for s in segs if s["points"] and not s["internal"])
+        length = sum(sum(math.dist(a,b) for a,b in zip(s["points"], s["points"][1:])) + s.get("barrel_mm",0)
+                     for segs in results.values() for s in segs if s["points"] and not s["internal"])
         key=(missing,length)
         if best is None or key<best[0]:
             best=key,results
@@ -157,7 +174,7 @@ def main():
     output = {}
     complete = True
     for name, plan in plans["candidates"].items():
-        (missing,length), paths = solve(data,plan["poses"],args.width,args.gap,args.pitch)
+        (missing,length), paths = solve(data,plan["poses"],args.width,args.gap,args.pitch,plan.get("sides"))
         complete &= missing == 0
         output[name] = paths
         print(f"{name}: {missing} missing, {length:.2f} mm of external trial copper")

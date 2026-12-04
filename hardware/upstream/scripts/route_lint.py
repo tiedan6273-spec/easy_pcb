@@ -43,6 +43,7 @@ CLASSES = {
     "RF50":     {"width": None, "min_width": 0.15, "via_budget": 0, "tau_max": 1.15, "critical": True, "allow_arc": True, "no_branch": True},
     "USB90":    {"width": 0.20, "min_width": 0.127, "via_budget": 2, "tau_max": 1.15, "critical": True, "skew_mm": 0.5, "skew_max_mm": 1.25},
     "DIFF100":  {"width": 0.15, "min_width": 0.1, "via_budget": 2, "tau_max": 1.15, "critical": True, "skew_mm": 0.13, "skew_max_mm": 0.5},
+    "DIFF_NATIVE": {"width": None, "min_width": None, "via_budget": None, "tau_max": None, "critical": True},
     "PWR_LOW":  {"width": 0.30, "min_width": 0.25, "via_budget": None, "tau_max": None},
     "PWR_MAIN": {"width": 0.60, "min_width": 0.50, "via_budget": None, "tau_max": None},
     "SW":       {"width": None, "min_width": 0.30, "via_budget": None, "tau_max": None},
@@ -56,6 +57,7 @@ NAME_RULES = [
     (r"^(A|D|P|S|C)?GND|^VSS|^EARTH|^0V$", "GND", 0.95),
     (r"^(SW|LX|PH)\d*$|_(SW|LX)\d*$", "SW", 0.9),
     (r"USB.*D[PN+\-]$|^D[+\-]$|USB_?D?[PN]$|_D[PN]$", "USB90", 0.9),
+    (r"HDMI.*(?:HPD|CEC|SCL|SDA)", "SIG", 0.90),
     (r"LVDS|MIPI|HDMI|SERDES|(^|_)(TX|RX|CK|CLK|D\d)_?[PN]$", "DIFF100", 0.85),
     (r"XTAL|^XIN|^XOUT|^XC\d|^XL\d|OSC_?(IN|OUT)|32K", "XTAL", 0.85),
     (r"(^|_)(ANT|RF)(_|$|\d)|RFIO|LNA|^RF", "RF50", 0.85),
@@ -666,19 +668,22 @@ def analyze(pack, cons=None):
             ratios.append(bends / max(1, nchains))
         # 线宽
         mw = rules.get("min_width")
-        if mw and n["segs"]:
-            worst = None
-            for s in n["segs"]:
-                if s[5] < mw - 1e-6:
-                    near_pad = seg_len(s) <= 1.0 and any(pt_in_pad(s[1], s[2], p) or pt_in_pad(s[3], s[4], p) for p in n["pads"] if p["l"] in (-1, s[0]))
-                    if near_pad and s[5] >= fab_min - 1e-6:
-                        continue                                  # RTW-10 焊盘处颈缩
-                    if worst is None or s[5] < worst[5]:
-                        worst = s
-            if worst is not None:
-                sev, rule = ("P0", "RTW-09") if worst[5] < fab_min - 1e-6 else ("P1", "RTW-01")
-                ctx.add(rule, sev, name, worst[0], ((worst[1] + worst[3]) / 2, (worst[2] + worst[4]) / 2),
-                        f"{cls} 线宽 {worst[5]} mm 低于{'板厂下限 ' + str(fab_min) if rule == 'RTW-09' else '网络类下限 ' + str(mw)} mm", worst[5], metric="VF-26")
+        per_layer = (ctx.cons.get("nets") or {}).get(name, {}).get("min_width_by_layer", {})
+        worst = None
+        for s in n["segs"]:
+            limit = per_layer.get(str(s[0]), mw)
+            if not limit or s[5] >= limit - 1e-6:
+                continue
+            near_pad = seg_len(s) <= 1.0 and any(pt_in_pad(s[1], s[2], p) or pt_in_pad(s[3], s[4], p) for p in n["pads"] if p["l"] in (-1, s[0]))
+            if near_pad and s[5] >= fab_min-1e-6 and str(s[0]) not in per_layer:
+                continue
+            if worst is None or s[5]/limit < worst[0]:
+                worst = (s[5]/limit, s, limit)
+        if worst is not None:
+            _, seg, limit = worst
+            sev, rule = ("P0", "RTW-09") if seg[5] < fab_min - 1e-6 else ("P1", "RTW-01")
+            ctx.add(rule, sev, name, seg[0], ((seg[1]+seg[3])/2, (seg[2]+seg[4])/2),
+                    f"{cls} 线宽 {seg[5]} mm，当前层下限 {limit:.4f} mm，板厂下限 {fab_min} mm", seg[5], metric="VF-26")
         # 过孔预算
         vb = rules.get("via_budget")
         nv = len(n["vias"])

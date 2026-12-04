@@ -51,7 +51,12 @@
   function thermal(opts = {}) {
     return memo('thermal', opts, () => {
       const o = { ...opts };
-      if (st.stage === 'R') Object.assign(o, LP.copper.thermalInputs(st));
+      if (st.stage === 'R') {
+        // Changing the stack changes both electrical loss and thermal spreading.
+        const view = opts.stackup ? {...st,v:{...st.v,stackup:{...st.v.stackup,...opts.stackup}}} : st;
+        if (opts.stackup) o.stackup = view.v.stackup;
+        Object.assign(o, LP.copper.thermalInputs(view));
+      }
       const r = LP.thermal.analyze(st, o);
       r.findings = F.forStage(r.findings, st.stage);
       return r;
@@ -82,7 +87,8 @@
     const { v } = st;
     const loads = v.loads.map((l, i) => {
       const r = current(i, opts.current || {});
-      return { part: l.part, net: l.net, kind: l.kind, i_avg_ma: l.i_avg_ma, error: r.error || null, loop_mm2: r.loopArea != null ? +r.loopArea.toFixed(1) : null, drop_mv: r.dropV != null ? +(r.dropV * 1000).toFixed(2) : null, ret: r.retMode || null, corridor_mm: r.corridor != null ? +r.corridor.toFixed(2) : null, findings: r.findings || [] };
+      return { part: l.part, net: l.net, kind: l.kind, i_avg_ma: r.I == null ? l.i_avg_ma : r.I*1000, i_rms_ma: r.Irms != null ? r.Irms*1000 : null, current_basis: r.currentBasis, peak_drop_mv: r.peakDropV != null ? r.peakDropV*1000 : null,
+        limiting_trace: r.widthLimit, width_by_layer: r.widthByLayer, width_basis: r.widthBasis, error: r.error || null, loop_mm2: r.loopArea != null ? +r.loopArea.toFixed(1) : null, drop_mv: r.dropV != null ? +(r.dropV * 1000).toFixed(2) : null, ret: r.retMode || null, corridor_mm: r.corridor != null ? +r.corridor.toFixed(2) : null, findings: r.findings || [] };
     });
     const th = thermal(opts.thermal || {});
     const em = emi(opts.emi || {});
@@ -97,7 +103,8 @@
       assumptions: assumptions(),
       findings: F.sortFindings(all),
       loads: loads.map(({ findings, ...x }) => x),
-      thermal: { ta: th.ta, tmax: +th.tmax.toFixed(1), p_total_w: +th.P.toFixed(3), parts: th.parts },
+      thermal: { ta: th.ta, tmax: +th.tmax.toFixed(1), p_total_w: +th.P.toFixed(3), parts: th.parts, model: th.model, copper_w_by_layer: th.copperByLayerW,
+        layer_max_c: th.layerMaxC, current_basis: th.copperNotes, missing_copper: th.missingCopper },
       emi: { victims: em.victims.map((x) => ({ label: x.label, level_db: x.level, grade: x.grade, top: x.top })) },
       modes: md.na ? { na: md.na } : md.modes.map((m, k) => ({ mode: k + 1, f_ghz: +(m.f / 1e9).toFixed(3), near: m.near })),
     };

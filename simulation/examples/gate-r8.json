@@ -1,0 +1,89 @@
+{
+  "parameter_source_sha256": "977e7758f6aa0a5ace10516632bb7a8a05ef8fe191f7b94471c6c1fea0fac97b",
+  "case": "gate-step",
+  "axes": {
+    "loop_h": [
+      2e-9,
+      8e-9,
+      1.5e-8
+    ],
+    "ciss_f": [
+      1.05e-9,
+      1.37e-9
+    ]
+  },
+  "series": [
+    {
+      "name": "BQ_H1 rise",
+      "set": {
+        "start_v": 0,
+        "end_v": 5,
+        "driver_ohm": 6,
+        "copper_ohm": 0.015037089796162
+      }
+    },
+    {
+      "name": "BQ_H1 fall",
+      "set": {
+        "start_v": 5,
+        "end_v": 0,
+        "driver_ohm": 1.3,
+        "copper_ohm": 0.015037089796162
+      }
+    },
+    {
+      "name": "BQ_L1 rise",
+      "set": {
+        "start_v": 0,
+        "end_v": 5.5,
+        "driver_ohm": 6,
+        "copper_ohm": 0.016073138787873
+      }
+    },
+    {
+      "name": "BQ_L1 fall",
+      "set": {
+        "start_v": 5.5,
+        "end_v": 0,
+        "driver_ohm": 1.7,
+        "copper_ohm": 0.016073138787873
+      }
+    },
+    {
+      "name": "BQ_L2 rise",
+      "set": {
+        "start_v": 0,
+        "end_v": 5.5,
+        "driver_ohm": 7.6,
+        "copper_ohm": 0.024133973372005
+      }
+    },
+    {
+      "name": "BQ_L2 fall",
+      "set": {
+        "start_v": 5.5,
+        "end_v": 0,
+        "driver_ohm": 2.9,
+        "copper_ohm": 0.024133973372005
+      }
+    },
+    {
+      "name": "BQ_H2 rise",
+      "set": {
+        "start_v": 0,
+        "end_v": 5,
+        "driver_ohm": 6,
+        "copper_ohm": 0.006534380325457
+      }
+    },
+    {
+      "name": "BQ_H2 fall",
+      "set": {
+        "start_v": 5,
+        "end_v": 0,
+        "driver_ohm": 1.5,
+        "copper_ohm": 0.006534380325457
+      }
+    }
+  ]
+}

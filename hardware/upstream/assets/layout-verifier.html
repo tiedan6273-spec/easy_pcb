@@ -2134,10 +2134,10 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   /** 1 oz 铜的片电导（S/□）。 */
   C.sheetG = (oz) => (oz * C.OZ_UM * 1e-6) / C.CU_RHO;
   /** 按 IPC-2221 求通过 I(A) 时的最小线宽（mm）。 */
-  C.ipcWidth = (I, oz = 1, internal = false) => {
+  C.ipcWidth = (I, oz = 1, internal = false, rise = C.IPC_DT) => {
     if (!(I > 0)) return 0;
     const k = internal ? C.IPC_K_INT : C.IPC_K_EXT;
-    const A = Math.pow(I / (k * Math.pow(C.IPC_DT, 0.44)), 1 / 0.725); // mil²
+    const A = Math.pow(I / (k * Math.pow(rise, 0.44)), 1 / 0.725); // mil²
     const tMil = oz * 1.378;
     return (A / tMil) * 0.0254;
   };
@@ -2575,6 +2575,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       if (v.loads.length) defaults.push('loads');
     }
     for (const l of v.loads) {
+      if (l.i_peak_ma == null) l._peakDefault = true;
       l.i_peak_ma = l.i_peak_ma ?? (l.i_avg_ma || 0) * 3;
       l.kind = l.kind || 'dc';
       if (!l.net) { const n = powerNets.find((nn) => nn.pins.some(([r, q]) => r === l.part && q === l.pin)); l.net = n ? n.name : (powerNets[0] && powerNets[0].name); }
@@ -3317,6 +3318,54 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   /**
    * opts: {stackup, heatsinks:{ref: W/K}, copper:[{rect, cov}], ta, airflow, sealed_k_per_w, coverage(阶段 R), viaCount(阶段 R，每格过孔数)}
    */
+  function layerSolve(st, stack, cov, src, air, sinks) {
+    const {g} = st, count = cov.length, N = g.nx*g.ny, a = g.cell/1000;
+    const dz = stack.dielectric_mm;
+    const kz = Array.isArray(stack.dielectric_k_w_mk) ? stack.dielectric_k_w_mk : Array(count-1).fill(stack.dielectric_k_w_mk);
+    if (count<2 || !Array.isArray(dz) || dz.length!==count-1 || kz.length!==count-1 ||
+        ![...dz,...kz].every(v=>Number.isFinite(v) && v>0))
+      throw new Error('分层热模型需要各相邻铜层间的介质厚度和正的垂向热导率');
+    const grids = [], links = [], conductances = [], xyz = [];
+    let total = 0;
+    for (let l=0; l<count; l++) {
+      const ins = ((dz[l-1] || 0)+(dz[l] || 0))/2000;
+      const thickness = (stack.cu_oz[l] ?? 1)*C.OZ_UM*1e-6;
+      const k = Float64Array.from(cov[l], c => C.FR4_K_INPLANE*ins + c*C.CU_K*thickness);
+      const grid = SV.gridLinks(g.nx,g.ny,g.inBoard,k);
+      grid.offset = total;
+      for (let j=0; j<grid.g.length; j++) {
+        links.push(total+grid.links[2*j], total+grid.links[2*j+1]);
+        conductances.push(grid.g[j]);
+      }
+      for (const c of grid.cells) xyz.push(l,c%g.nx,Math.floor(c/g.nx));
+      if (l) for (let j=0; j<grid.n; j++) {
+        links.push(grids[l-1].offset+j, total+j);
+        conductances.push(kz[l-1]*a*a/(dz[l-1]/1000));
+      }
+      grids.push(grid);
+      total += grid.n;
+    }
+    const h = new Float64Array(total), rhs = new Float64Array(total);
+    for (const l of [0,count-1]) for (const c of grids[l].cells) {
+      h[grids[l].offset+grids[l].index[c]] = air*a*a + sinks[l===0 ? 0 : 1][c];
+    }
+    for (const s of src) {
+      const grid = grids[s.layer], j=grid.index[s.cell];
+      if (j>=0) rhs[grid.offset+j] += s.q;
+    }
+    const matrix = SV.assemble(total,Int32Array.from(links),Float64Array.from(conductances),h);
+    const levels = total>1500 ? SV.amgSetup(matrix,Int32Array.from(xyz)) : null;
+    const sol = SV.pcg(matrix,rhs,{tol:1e-6, maxIt:3000, levels});
+    if (!(sol.residual<=1e-5)) throw new Error('分层热求解未收敛，请检查边界及网格');
+    const fields = grids.map(grid => Float64Array.from(grid.index, j => j<0 ? NaN : sol.x[grid.offset+j]));
+    const field = Float64Array.from(fields[0], (v,c) => Math.max(v,fields[count-1][c]));
+    const lossMap = new Float64Array(N);
+    for (const l of [0,count-1]) for (const c of grids[l].cells) {
+      lossMap[c] += h[grids[l].offset+grids[l].index[c]]*fields[l][c];
+    }
+    return {field, fields, lossMap, iters:sol.iters};
+  }
+
   function analyze(st, opts = {}) {
     const { g, v, p } = st, N = g.nx * g.ny;
     const stack = opts.stackup || v.stackup;
@@ -3336,12 +3385,16 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     const hd = new Float64Array(N);
     for (let c = 0; c < N; c++) if (g.inBoard[c]) hd[c] = 2 * hAir * a * a;
     const sinks = opts.heatsinks || {};
+    const surfaceSinks = [new Float64Array(N), new Float64Array(N)];
     for (const [ref, hk] of Object.entries(sinks)) {
       const b = V.bodyOf(p, ref);
       if (!b || !(hk > 0)) continue;
       const cells = [];
       V.fillRectFn(g, b.rect, (c) => { if (g.inBoard[c]) cells.push(c); });
-      for (const c of cells) hd[c] += hk / cells.length;
+      for (const c of cells) {
+        hd[c] += hk/cells.length;
+        surfaceSinks[b.side==='bottom' ? 1 : 0][c] += hk/cells.length;
+      }
     }
     const src = [];
     let Ptot = 0;
@@ -3352,29 +3405,46 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       const cells = [];
       V.fillRectFn(g, b.rect, (c) => { if (g.inBoard[c]) cells.push(c); });
       if (!cells.length) continue;
-      for (const c of cells) src.push({ cell: c, q: t.p_w / cells.length });
+      const layer = b.side==='bottom' ? cov.length-1 : 0;
+      for (const c of cells) src.push({ cell: c, layer, q: t.p_w / cells.length });
       Ptot += t.p_w;
-      partsOut.push({ ref: t.part, p: t.p_w, cells, theta: t.theta_jb, tjmax: t.tj_max, sink: sinks[t.part] || 0 });
+      partsOut.push({ ref: t.part, p: t.p_w, cells, layer, theta: t.theta_jb, tjmax: t.tj_max, sink: sinks[t.part] || 0 });
+    }
+    const heat = opts.copperHeat;
+    const copperByLayerW = [];
+    if (heat) for (const [layer, power] of heat.watts.entries()) {
+      let used = 0;
+      for (let c=0; c<N; c++) if (g.inBoard[c] && power[c]>0) {
+        src.push({cell:c, layer, q:power[c]});
+        used += power[c];
+      }
+      copperByLayerW.push(used);
+      Ptot += used;
     }
     const ta = (opts.ta ?? env.ta_c) + (env.sealed_k_per_w || 0) * Ptot;
     const mask = g.inBoard;
-    const sol = SV.solveGrid({ nx: g.nx, ny: g.ny, mask, coeff: k, hdiag: hd, src, tol: 1e-6 });
+    const sol = stack.dielectric_mm != null || stack.dielectric_k_w_mk != null
+      ? layerSolve(st,stack,cov,src,hAir,surfaceSinks)
+      : SV.solveGrid({ nx: g.nx, ny: g.ny, mask, coeff: k, hdiag: hd, src, tol: 1e-6 });
     const T = new Float32Array(N).fill(NaN);
     let loss = 0, tmax = -Infinity, tmaxAt = -1;
     for (let c = 0; c < N; c++) {
       if (!mask[c]) continue;
       const th = sol.field[c];
       T[c] = ta + th;
-      loss += hd[c] * th;
+      loss += sol.lossMap ? sol.lossMap[c] : hd[c]*th;
       if (T[c] > tmax) { tmax = T[c]; tmaxAt = c; }
     }
     const fl = SV.flux(g.nx, g.ny, sol.field, k, a);
     const lossMap = new Float32Array(N);
-    for (let c = 0; c < N; c++) if (mask[c]) lossMap[c] = hd[c] * sol.field[c];
+    for (let c = 0; c < N; c++) if (mask[c]) lossMap[c] = sol.lossMap ? sol.lossMap[c] : hd[c]*sol.field[c];
     const findings = [];
     const parts = partsOut.map((q) => {
       let s = 0, lo = Infinity, hi = -Infinity;
-      for (const c of q.cells) { s += T[c]; lo = Math.min(lo, T[c]); hi = Math.max(hi, T[c]); }
+      for (const c of q.cells) {
+        const temp = sol.fields ? ta+sol.fields[q.layer][c] : T[c];
+        s += temp; lo = Math.min(lo,temp); hi = Math.max(hi,temp);
+      }
       const tb = s / q.cells.length;
       const theta = q.sink ? q.theta * 0.6 : q.theta;
       const tj = tb + q.p * theta;
@@ -3391,7 +3461,11 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     for (const it of st.items) {
       if (!sens.has(it.ref)) continue;
       let s = 0, n = 0, lo = Infinity, hi = -Infinity;
-      V.fillRectFn(g, it.rect, (c) => { if (mask[c]) { s += T[c]; n++; lo = Math.min(lo, T[c]); hi = Math.max(hi, T[c]); } });
+      V.fillRectFn(g, it.rect, (c) => {
+        if (!mask[c]) return;
+        const temp = sol.fields ? ta+sol.fields[it.side==='bottom' ? cov.length-1 : 0][c] : T[c];
+        s += temp; n++; lo = Math.min(lo,temp); hi = Math.max(hi,temp);
+      });
       if (!n) continue;
       const rise = s / n - ta, grad = hi - lo;
       if (rise > r12.max_rise || grad > r12.max_grad) {
@@ -3403,7 +3477,10 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       findings.push(F.finding(v, 'VF-13', { value: +tmax.toFixed(1), where: { x: g.cx(tmaxAt % g.nx), y: g.cy((tmaxAt / g.nx) | 0) },
         title: `板面最高约 ${tmax.toFixed(1)} °C，超过接触面限值 ${env.contact_limit_c} °C`, advice: '降功耗、加导热路径到外壳其他位置，或限制连续工作时间', assume: '以板面最高温度近似接触面温度' }));
     }
-    return { T, ta, tmax, P: Ptot, loss, fx: fl.fx, fy: fl.fy, flux: fl.mag, lossMap, parts, findings, iters: sol.iters };
+    const layerMaxC = sol.fields ? sol.fields.map(layer => ta+layer.reduce((mx,t) => Number.isFinite(t) ? Math.max(mx,t) : mx,-Infinity)) : null;
+    return { T, ta, tmax, P: Ptot, loss, fx: fl.fx, fy: fl.fy, flux: fl.mag, lossMap, parts, findings, iters: sol.iters,
+      model: sol.fields ? '逐层稳态导热，板面取两面较高值' : '等效薄板稳态温度', layerMaxC, copperByLayerW,
+      copperNotes: heat?.notes || [], missingCopper: heat?.missing || [] };
   }
   function partTheta(v, ref) { const t = v.thermal.find((x) => x.part === ref); return t ? t.theta_jb : '?'; }
 
@@ -3647,6 +3724,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   function alignProject(raw, pack) {
     const p = JSON.parse(JSON.stringify(raw));
     p.board.outline = { type: 'polygon', points: pack.board.outline };
+    p.board.layers = pack.layers.length;
     const byRef = new Map(pack.parts.map((q) => [q.ref, q]));
     for (const list of [p.parts || [], p.satellites || []]) for (const it of list) {
       const q = byRef.get(it.ref);
@@ -3679,9 +3757,9 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
    * 在一个网络的多层铜皮上求解：src 处固定 0 V，sink 处抽出电流 I。
    * 返回每层的 {fx, fy, mag(A/mm²)} 合成（每格取电流最大的那层）、过孔电流、压降。
    */
-  function solveNet(st, net, src, sink, I) {
+  function solveNet(st, net, src, sink, I, heatOnly = false) {
     const pk = st.pack, g = st.g, nx = g.nx, ny = g.ny, N = nx * ny, L = pk.layers.length;
-    const oz = (l) => (st.v.stackup.cu_oz[l] ?? (l === 0 || l === L - 1 ? 1 : 0.5));
+    const oz = (l) => copperOz(st, l);
     const covs = [], idx = [];
     let n = 0;
     const links = [], gl = [], coords = [];
@@ -3703,13 +3781,28 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     // 过孔：连接相邻有铜的层；通孔焊盘同样处理
     const nn = pk.nets.get(net);
     const viaList = [];
+    const stack = st.v.stackup, thickness = st.p.board.thickness || 1.6;
+    const z = stack.copper_z_mm ?? Array.from({length:L}, (_,l) => l*thickness/Math.max(L-1,1));
+    if (z.length!==L || !z.every((x,l)=>Number.isFinite(x) && (!l || x>z[l-1])))
+      throw new Error('copper_z_mm 须按物理层序递增');
+    let viaR = C.VIA_R_OHM;
+    if (stack.via_finished_hole_mm != null || stack.via_plating_um != null) {
+      const hole = stack.via_finished_hole_mm, wall = stack.via_plating_um/1000;
+      if (![hole,wall].every(x => Number.isFinite(x) && x>0)) throw new Error('需要正的成品孔径及孔壁铜厚');
+      viaR = C.CU_RHO * (z[L-1]-z[0])*1000 / (Math.PI*wall*(hole+wall));
+    }
     const tie = (x, y, gv) => {
       const c = g.at(x, y), ls = [];
       for (let l = 0; l < L; l++) if (idx[l][c] >= 0) ls.push(l);
-      for (let q = 1; q < ls.length; q++) { links.push(idx[ls[q - 1]][c], idx[ls[q]][c]); gl.push(gv); viaList.push({ x, y, c, a: ls[q - 1], b: ls[q], k: gl.length - 1 }); }
+      for (let q=1; q<ls.length; q++) {
+        const a=ls[q-1], b=ls[q];
+        links.push(idx[a][c],idx[b][c]);
+        gl.push(gv * (z[L-1]-z[0])/(z[b]-z[a]));
+        viaList.push({x,y,c,a,b,k:gl.length-1});
+      }
     };
     if (nn) {
-      for (const [x, y] of nn.vias) tie(x, y, 1 / C.VIA_R_OHM);
+      for (const [x, y] of nn.vias) tie(x, y, 1 / viaR);
       for (const [, , l, x, y] of nn.pads) if (l === -1) tie(x, y, 4 / C.VIA_R_OHM);
     }
     const diag = new Float64Array(n);
@@ -3725,6 +3818,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     const fd = (a) => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
     for (let k = 0; k < links.length; k += 2) { const x = fd(links[k]), y = fd(links[k + 1]); if (x !== y) par[x] = y; }
     const roots = new Set(fixedNodes.map(fd));
+    const originalSinkCount = sinkNodes.length;
     const live = sinkNodes.filter((a) => roots.has(fd(a)));
     if (!live.length) return { disconnected: true };
     sinkNodes.length = 0; sinkNodes.push(...live);
@@ -3733,6 +3827,36 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     const A = SV.assemble(n, Int32Array.from(links), Float64Array.from(gl), diag);
     const levels = n > 1500 ? SV.amgSetup(A, Int32Array.from(coords)) : null;
     const r = SV.pcg(A, b, { tol: 1e-5, levels, maxIt: 3000 });
+    if (!Number.isFinite(r.residual) || r.residual > 1e-4) return { unresolved: true };
+    if (heatOnly) {
+      const cells = new Uint32Array(links.length), signed = new Float64Array(gl.length);
+      for (let k = 0; k < gl.length; k++) {
+        const a = links[2*k], b = links[2*k+1];
+        signed[k] = Math.sqrt(gl[k]) * (r.x[a]-r.x[b]);
+        for (let end = 0; end < 2; end++) {
+          const n = links[2*k+end];
+          cells[2*k+end] = coords[3*n]*N + coords[3*n+2]*nx + coords[3*n+1];
+        }
+      }
+      // Sample the same axial sheet current as the per-load screen, preserving
+      // its sign so shared trace currents can be combined in each time state.
+      const samples = (nn?.segs || []).map(([l,x1,y1,x2,y2,w]) => {
+        const len = Math.hypot(x2-x1,y2-y1), c = g.at((x1+x2)/2,(y1+y2)/2);
+        const ix=idx[l], a=ix?.[c];
+        if (a==null || a<0 || !len || !(w>0)) return null;
+        const x=c%nx, y=Math.floor(c/nx);
+        const gradient = (m,p) => {
+          const left=m>=0 ? ix[m] : -1, right=p>=0 ? ix[p] : -1;
+          const count = Number(left>=0)+Number(right>=0);
+          return count ? ((right>=0 ? r.x[right] : r.x[a])-(left>=0 ? r.x[left] : r.x[a]))/count : 0;
+        };
+        const dx=gradient(x ? c-1 : -1, x<nx-1 ? c+1 : -1);
+        const dy=gradient(y ? c-nx : -1, y<ny-1 ? c+nx : -1);
+        const fill=covs[l][c], width=Math.min(g.cell,w/Math.max(fill,.02));
+        return -C.sheetG(oz(l))*fill*(dx*(x2-x1)+dy*(y2-y1))/len*width/g.cell;
+      });
+      return { cells, signed, samples, partialPads: live.length < originalSinkCount };
+    }
     // 每层的片电流（A/m）→ 体电流密度（A/mm²，按覆盖率还原到铜本身）
     const fx = new Float32Array(N), fy = new Float32Array(N), mag = new Float32Array(N), layerOf = new Int8Array(N).fill(-1);
     const K = [];
@@ -3770,18 +3894,22 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     const { v, p, g } = st, load = v.loads[li];
     const ep = LP.current.endpoints(st, load);
     if (!ep) return { error: '找不到该负载的电源起点' };
-    const I = Math.max(1e-4, (load.i_avg_ma || 0) / 1000), Ipk = (load.i_peak_ma || 0) / 1000;
-    const out = { ref: load.part, net: load.net, kind: load.kind, I, Ipk, stage: 'R', supMode: 'copper', retMode: 'copper', pins: { src: ep.a, load: ep.b, srcGnd: ep.ag, loadGnd: ep.bg }, findings: [] };
+    const profile = loadCurrent(st, li);
+    const I = profile.avg, Ipk = profile.peak, drive = profile.rms || 1;
+    const out = { ref: load.part, net: load.net, kind: load.kind, I, Ipk, Irms: profile.rms, currentBasis: profile.basis,
+      stage: 'R', supMode: 'copper', retMode: 'copper', pins: { src: ep.a, load: ep.b, srcGnd: ep.ag, loadGnd: ep.bg }, findings: [] };
     const sSrc = padCells(st, load.net, ep.src.part, ep.a), sLoad = padCells(st, load.net, load.part, ep.b);
     const gSrc = padCells(st, st.gnd, ep.src.part, ep.ag), gLoad = padCells(st, st.gnd, load.part, ep.bg);
     if (!sSrc.length || !sLoad.length) return { error: `在铜皮数据里找不到 ${load.net} 在 ${ep.src.part} 或 ${load.part} 上的焊盘：检查网络名是否与原理图一致` };
-    const sup = solveNet(st, load.net, sSrc, sLoad, I);
+    const sup = solveNet(st, load.net, sSrc, sLoad, drive);
+    if (sup && sup.unresolved) return { error: '供电网格求解未收敛' };
     if (!sup || sup.disconnected) return { error: `${load.net} 在铜皮上从 ${ep.src.part} 到 ${load.part} 不连通：检查是否漏线或少过孔` };
     out.sup = { fx: sup.fx, fy: sup.fy, mag: sup.mag };
     out.supPts = maxPath(st, sup, sSrc[0].c, sLoad[0].c);
     out.supLen = R.polyLen(out.supPts);
     let ret = null;
-    if (gSrc.length && gLoad.length) ret = solveNet(st, st.gnd, gSrc, gLoad, I);
+    if (gSrc.length && gLoad.length) ret = solveNet(st, st.gnd, gSrc, gLoad, drive);
+    if (ret && ret.unresolved) return { error: '回流网格求解未收敛' };
     if (ret && ret.disconnected) ret = null;
     if (ret) {
       // 回流方向：从负载地流回电源地
@@ -3796,28 +3924,58 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     }
     const h = v.stackup.h_mm || 0.2;
     out.loopArea = out.retPts.length ? R.loopArea(out.supPts, out.retPts) + out.supLen * h : null;
-    out.dropV = sup.drop + (ret ? ret.drop : 0);
-    out.vias = sup.vias.concat(ret ? ret.vias : []).sort((a, b) => b.I - a.I).slice(0, 12);
-    out.wReq = Math.max(p.board.track || 0.15, C.ipcWidth(Math.max(I, Ipk / 2)));
-    // VF-01：逐段导线按实际流过的电流核对线宽
-    const n = st.pack.nets.get(load.net);
-    let worst = null;
-    for (const s of (n && n.segs) || []) {
-      const [l, x1, y1, x2, y2, w] = s, Kl = sup.K[l];
-      if (!Kl) continue;
-      const c = g.at((x1 + x2) / 2, (y1 + y2) / 2);
-      const Iseg = Kl.mag[c] * (g.cell / 1000);
-      const need = C.ipcWidth(Iseg, st.v.stackup.cu_oz[l] ?? 1, l > 0 && l < st.pack.layers.length - 1);
-      if (need > w && (!worst || need / w > worst.ratio)) worst = { ratio: need / w, w, need, Iseg, x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+    const loopR = (sup.drop + (ret ? ret.drop : 0)) / drive;
+    out.dropV = loopR * I;
+    out.peakDropV = ret ? loopR * Ipk : null;
+    if (!ret) out.retMode = 'incomplete';
+    out.vias = sup.vias.concat(ret ? ret.vias : []).map(q => ({ ...q, I: q.I * Ipk / drive })).sort((a,b) => b.I-a.I).slice(0,12);
+    if (!profile.rms) for (const field of [out.sup, out.ret]) for (const a of Object.values(field)) a.fill(0);
+    const dt = st.v.stackup.allow_rise_c ?? C.IPC_DT;
+    if (!(Number.isFinite(dt) && dt > 0)) throw new Error('允许温升须为正有限值');
+    const byLayer = new Map();
+    for (const [net, field] of [[load.net, sup], [st.gnd, ret]]) {
+      if (!field) continue;
+      for (const [l,x1,y1,x2,y2,w] of st.pack.nets.get(net)?.segs || []) {
+        const kl = field.K[l], len = Math.hypot(x2-x1,y2-y1);
+        if (!kl || !len || !(w > 0)) continue;
+        const x = (x1+x2)/2, y = (y1+y2)/2, c = g.at(x,y);
+        // Sheet current averaged over a raster cell. Limit the integration width
+        // to this trace or one cell for the sub-cell coverage approximation.
+        const axial = Math.abs(kl.fx[c]*(x2-x1) + kl.fy[c]*(y2-y1))/len;
+        const effectiveWidth = Math.min(g.cell, w / Math.max(field.covs[l][c], 0.02));
+        const Iseg = axial * effectiveWidth / 1000 * profile.rms / drive;
+        const oz = copperOz(st,l), inner = l>0 && l<st.pack.layers.length-1;
+        const need = Math.max(p.board.track ?? 0, C.ipcWidth(Iseg, oz, inner, dt));
+        const row = { layer: l+1, net, inner, oz, allowRiseC: dt, w, need, Iseg, x, y, ratio: need/w };
+        if (!byLayer.has(l) || row.ratio > byLayer.get(l).ratio) byLayer.set(l,row);
+      }
     }
-    if (worst) out.findings.push(F.finding(v, 'VF-01', { obj: load.part, value: +worst.w.toFixed(2), where: { x: worst.x, y: worst.y },
-      title: `${load.net} 有一段 ${worst.w.toFixed(2)} mm 的导线流过约 ${(worst.Iseg * 1000).toFixed(0)} mA，按 IPC-2221 需 ${worst.need.toFixed(2)} mm`,
-      advice: `把这段加宽到 ${worst.need.toFixed(2)} mm 以上，或并联铺铜`, assume: 'IPC-2221，温升 10 °C；导线电流取求解结果' }));
+    out.widthBasis = '该负载及回流';
+    if (st.v.loads.length>1) {
+      const joint=copperHeat(st);
+      const shared = [joint.widthByNet[load.net],joint.widthByNet[st.gnd]];
+      if (shared.every(Boolean) && !joint.missing.length) {
+        byLayer.clear();
+        for (const row of shared.flat()) {
+          if (!byLayer.has(row.layer) || row.ratio>byLayer.get(row.layer).ratio) byLayer.set(row.layer,row);
+        }
+        out.widthBasis = joint.notes.some(s=>s.includes('叠加上界')) ? '共享铜的有效电流上界' : '参与建模的并发负载';
+      } else {
+        out.widthBasis = '单负载估算，共享铜输入不全';
+      }
+    }
+    out.widthByLayer = [...byLayer.values()].sort((a,b) => a.layer-b.layer);
+    out.widthLimit = out.widthByLayer.reduce((a,b) => !a || b.ratio>a.ratio ? b : a, null);
+    const worst = out.widthLimit;
+    out.wReq = worst?.need ?? null;
+    if (worst && worst.ratio > 1) out.findings.push(F.finding(v, 'VF-01', { obj: load.part, value: +worst.w.toFixed(2), where: { x: worst.x, y: worst.y },
+      title: `L${worst.layer} ${worst.net} 线宽 ${worst.w.toFixed(2)} mm，局部估算需要 ${worst.need.toFixed(2)} mm`,
+      advice: '复核该截面的实际分流、铜厚、缩颈和并联铜面', assume: `IPC-2221 初筛，允许温升 ${dt} ℃，网格局部电流有效值` }));
     const r2 = F.rule(v, 'VF-02');
     const src = LP.current.sourceFor(st, load), Vs = (src && src.v) || 3.3;
-    out.dropPct = (out.dropV / Vs) * 100;
+    out.dropPct = ((out.peakDropV ?? out.dropV) / Vs) * 100;
     if (out.dropPct > r2.max_pct) out.findings.push(F.finding(v, 'VF-02', { obj: load.part, value: +out.dropPct.toFixed(2), where: { x: ep.b.x, y: ep.b.y },
-      title: `${load.part} 的供电压降约 ${(out.dropV * 1000).toFixed(0)} mV（${out.dropPct.toFixed(1)}%，去程加回流）`, advice: '加宽电源和地的走线、增加过孔，或缩短路径', assume: `按平均电流 ${(I * 1000).toFixed(0)} mA、铜厚按叠层` }));
+      title: `${load.part} 的${ret ? '峰值回路' : '仅去程平均'}压降约 ${((out.peakDropV ?? out.dropV)*1000).toFixed(0)} mV（${out.dropPct.toFixed(1)}%）`, advice: '核对电源铜和回流的最窄截面', assume: '单负载端口的电阻性压降，使用项目负载工况和叠层' }));
     const r3 = F.rule(v, 'VF-03');
     const hot = out.vias.find((q) => q.I > r3.max_a);
     if (hot) out.findings.push(F.finding(v, 'VF-03', { obj: load.part, value: +hot.I.toFixed(2), where: { x: hot.x, y: hot.y }, title: `一个过孔流过约 ${hot.I.toFixed(2)} A`, advice: '在旁边并联 2 个以上过孔', assume: `单孔上限 ${r3.max_a} A` }));
@@ -3840,6 +3998,100 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     return out;
   }
 
+  function copperOz(st, l) {
+    const value = st.v.stackup.cu_oz[l] ?? (l === 0 || l === st.pack.layers.length-1 ? 1 : 0.5);
+    if (!(Number.isFinite(value) && value > 0)) throw new Error(`L${l+1} 铜厚无效`);
+    return value;
+  }
+
+  function loadCurrent(st, i) {
+    const load = st.v.loads[i], states = st.v.current_states;
+    if (states != null) {
+      if (!Array.isArray(states) || !states.length ||
+          states.some(s => !(Number.isFinite(s.fraction) && s.fraction >= 0) ||
+            !Array.isArray(s.loads_ma) || s.loads_ma.length !== st.v.loads.length ||
+            s.loads_ma.some(x => !Number.isFinite(x) || x < 0)) ||
+          Math.abs(states.reduce((s,row) => s+row.fraction,0)-1) > 1e-7) throw new Error('联合工况须覆盖全部负载和一个完整周期');
+      const active = states.filter(s => s.fraction > 0);
+      return { avg: active.reduce((a,s) => a+s.fraction*s.loads_ma[i],0)/1000,
+        peak: Math.max(...active.map(s => s.loads_ma[i]))/1000,
+        rms: Math.sqrt(active.reduce((a,s) => a+s.fraction*s.loads_ma[i]**2,0))/1000, basis: '联合工况占空比' };
+    }
+    const avg = (load.i_avg_ma ?? 0)/1000, peak = (load.i_peak_ma ?? load.i_avg_ma ?? 0)/1000;
+    const rms = load.i_rms_ma == null ? Math.sqrt(avg*peak) : load.i_rms_ma/1000;
+    if (![avg,peak,rms].every(Number.isFinite) || avg<0 || peak<avg || rms+1e-9<avg || rms*rms>avg*peak+1e-9)
+      throw new Error(`${load.part} 的平均、有效和峰值电流不相容`);
+    const basis = load.i_rms_ma != null ? '输入有效值' : avg===peak ? '恒定电流' : '非负单向电流上界 √(平均×峰值)';
+    return { avg, peak, rms, basis: basis+(load._peakDefault || load._default ? '，含默认电流' : '') };
+  }
+
+  // Superpose signed unit branch currents on identical mesh edges before squaring.
+  // Shared ground copper is included once per edge, including cross terms.
+  const heatCache = new WeakMap();
+  function copperHeat(st) {
+    if (heatCache.has(st)) return heatCache.get(st);
+    const N = st.pack.N, L = st.pack.layers.length;
+    const watts = Array.from({length:L}, () => new Float64Array(N));
+    const groups = new Map(), notes = new Set(), missing = [], widthByNet = {};
+    for (const [i,load] of st.v.loads.entries()) {
+      const profile = loadCurrent(st,i);
+      notes.add(profile.basis);
+      if (!profile.rms) continue;
+      const ep = LP.current.endpoints(st,load);
+      if (!ep) { missing.push(load.part+' 缺供电起点'); continue; }
+      for (const [net,sign] of [[load.net,1],[st.gnd,-1]]) {
+        const src = padCells(st,net,ep.src.part), dst = padCells(st,net,load.part);
+        if (!src.length || !dst.length) { missing.push(net+' '+load.part+' 缺实际焊盘'); continue; }
+        const unit = solveNet(st,net,src,dst,1,true);
+        if (!unit?.signed) { missing.push(net+' '+load.part+' 不连通或未收敛'); continue; }
+        if (unit.partialPads) missing.push(net+' '+load.part+' 部分焊盘不可达');
+        if (!groups.has(net)) groups.set(net,[]);
+        groups.get(net).push({i,sign,profile,unit,source:ep.src.part});
+      }
+    }
+    for (const [net, rows] of groups) {
+      if (new Set(rows.map(row => row.source)).size > 1) {
+        missing.push(net+' 有多个电源回接端，需联合端口模型');
+        continue;
+      }
+      const dc = rows.every(r => Math.abs(r.profile.avg-r.profile.rms)<1e-12);
+      const bound = !st.v.current_states && !dc && rows.length>1;
+      if (bound) notes.add(net+' 共享铜缺联合波形，使用同向有效值叠加上界');
+      function meanSquare(value) {
+        let p = 0;
+        if (st.v.current_states) {
+          for (const state of st.v.current_states) {
+            const sum = rows.reduce((a,r) => a+r.sign*value(r)*state.loads_ma[r.i]/1000,0);
+            p += state.fraction * sum*sum;
+          }
+        } else {
+          const sum = rows.reduce((a,r) => a+(bound ? Math.abs(value(r)) : r.sign*value(r))*r.profile.rms,0);
+          p = sum*sum;
+        }
+        return p;
+      }
+      const first = rows[0].unit;
+      const dt=st.v.stackup.allow_rise_c ?? C.IPC_DT;
+      if (!(Number.isFinite(dt) && dt>0)) throw new Error('允许温升须为正有限值');
+      const widths = new Map();
+      for (const [j,seg] of (st.pack.nets.get(net).segs || []).entries()) {
+        if (first.samples[j] == null) continue;
+        const [l,x1,y1,x2,y2,w] = seg, Iseg=Math.sqrt(meanSquare(r=>r.unit.samples[j]));
+        const oz=copperOz(st,l), inner=l>0 && l<L-1, need=Math.max(st.p.board.track ?? 0,C.ipcWidth(Iseg,oz,inner,dt));
+        const item={layer:l+1,net,inner,oz,allowRiseC:dt,w,need,Iseg,x:(x1+x2)/2,y:(y1+y2)/2,ratio:need/w};
+        if (!widths.has(l) || item.ratio>widths.get(l).ratio) widths.set(l,item);
+      }
+      widthByNet[net]=[...widths.values()];
+      for (let k=0; k<first.signed.length; k++) {
+        const p=meanSquare(r=>r.unit.signed[k]);
+        for (const node of [first.cells[2*k], first.cells[2*k+1]]) watts[Math.floor(node/N)][node%N] += p/2;
+      }
+    }
+    const result = {watts,widthByNet,byLayerW: watts.map(layer => layer.reduce((a,b)=>a+b,0)), notes:[...notes], missing};
+    heatCache.set(st,result);
+    return result;
+  }
+
   function thermalInputs(st) {
     const pk = st.pack, cov = [];
     for (let l = 0; l < pk.layers.length; l++) {
@@ -3847,7 +4099,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       for (const g of Object.keys(pk.cov || {})) { const c = pk.groupCov(g, l); if (c) for (let i = 0; i < a.length; i++) a[i] = Math.min(1, a[i] + c[i]); }
       cov.push(a);
     }
-    return { coverage: cov };
+    return { coverage: cov, copperHeat: copperHeat(st) };
   }
 
   /** 网络几何（供电磁分析）：导线逐段采样。 */
@@ -4029,7 +4281,12 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   function thermal(opts = {}) {
     return memo('thermal', opts, () => {
       const o = { ...opts };
-      if (st.stage === 'R') Object.assign(o, LP.copper.thermalInputs(st));
+      if (st.stage === 'R') {
+        // Changing the stack changes both electrical loss and thermal spreading.
+        const view = opts.stackup ? {...st,v:{...st.v,stackup:{...st.v.stackup,...opts.stackup}}} : st;
+        if (opts.stackup) o.stackup = view.v.stackup;
+        Object.assign(o, LP.copper.thermalInputs(view));
+      }
       const r = LP.thermal.analyze(st, o);
       r.findings = F.forStage(r.findings, st.stage);
       return r;
@@ -4060,7 +4317,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     const { v } = st;
     const loads = v.loads.map((l, i) => {
       const r = current(i, opts.current || {});
-      return { part: l.part, net: l.net, kind: l.kind, i_avg_ma: l.i_avg_ma, error: r.error || null, loop_mm2: r.loopArea != null ? +r.loopArea.toFixed(1) : null, drop_mv: r.dropV != null ? +(r.dropV * 1000).toFixed(2) : null, ret: r.retMode || null, corridor_mm: r.corridor != null ? +r.corridor.toFixed(2) : null, findings: r.findings || [] };
+      return { part: l.part, net: l.net, kind: l.kind, i_avg_ma: r.I == null ? l.i_avg_ma : r.I*1000, i_rms_ma: r.Irms != null ? r.Irms*1000 : null, current_basis: r.currentBasis, peak_drop_mv: r.peakDropV != null ? r.peakDropV*1000 : null,
+        limiting_trace: r.widthLimit, width_by_layer: r.widthByLayer, width_basis: r.widthBasis, error: r.error || null, loop_mm2: r.loopArea != null ? +r.loopArea.toFixed(1) : null, drop_mv: r.dropV != null ? +(r.dropV * 1000).toFixed(2) : null, ret: r.retMode || null, corridor_mm: r.corridor != null ? +r.corridor.toFixed(2) : null, findings: r.findings || [] };
     });
     const th = thermal(opts.thermal || {});
     const em = emi(opts.emi || {});
@@ -4075,7 +4333,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       assumptions: assumptions(),
       findings: F.sortFindings(all),
       loads: loads.map(({ findings, ...x }) => x),
-      thermal: { ta: th.ta, tmax: +th.tmax.toFixed(1), p_total_w: +th.P.toFixed(3), parts: th.parts },
+      thermal: { ta: th.ta, tmax: +th.tmax.toFixed(1), p_total_w: +th.P.toFixed(3), parts: th.parts, model: th.model, copper_w_by_layer: th.copperByLayerW,
+        layer_max_c: th.layerMaxC, current_basis: th.copperNotes, missing_copper: th.missingCopper },
       emi: { victims: em.victims.map((x) => ({ label: x.label, level_db: x.level, grade: x.grade, top: x.top })) },
       modes: md.na ? { na: md.na } : md.modes.map((m, k) => ({ mode: k + 1, f_ghz: +(m.f / 1e9).toFixed(3), near: m.near })),
     };
@@ -5418,7 +5677,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
   const fmt = (v, d = 1) => (v == null || !Number.isFinite(v) ? '—' : (+v).toFixed(d));
   const KIND = { dc: '直流', switching: '开关', rf: '射频' };
   const SUP = { plane: '整层电源平面', route: '走线（按候选路径估计）', copper: '实际铜皮' };
-  const RET = { image: '贴着去程走（高频）', plane: '在地平面上扩散（直流）', detour: '被缺口挡住，绕行', route: '走线（没有整层地）', copper: '实际地铜皮' };
+  const RET = { image: '贴着去程走（高频）', plane: '在地平面上扩散（直流）', detour: '被缺口挡住，绕行', route: '走线（没有整层地）', copper: '实际地铜皮', incomplete: '地铜回路待核' };
   const store = { get(k, d) { try { const v = localStorage.getItem('lv:' + k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('lv:' + k, v); } catch (e) { /* 忽略 */ } } };
 
   const App = {
@@ -5623,15 +5882,18 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     renderCurrentRight(r) {
       const l = this.sum.loads[this.sel.load];
       const rows = [
-        ['电流', `平均 ${fmt(l.i_avg_ma, 2)} mA，峰值 ${fmt(l.i_peak_ma, 1)} mA（${KIND[l.kind] || l.kind}）`],
+        ['电流', `平均 ${fmt(r.I != null ? r.I*1000 : l.i_avg_ma,2)} mA，峰值 ${fmt(r.Ipk != null ? r.Ipk*1000 : l.i_peak_ma,1)} mA`],
+        r.Irms != null ? ['铜损用有效值', `${fmt(r.Irms*1000,2)} mA · ${r.currentBasis}`] : null,
+        r.widthBasis ? ['线宽计算范围',r.widthBasis] : null,
         ['去程', SUP[r.supMode] || r.supMode],
         ['回流', RET[r.retMode] || r.retMode],
         ['去程长度', `${fmt(r.supLen)} mm`],
         r.loopArea != null ? ['回路面积', `${fmt(r.loopArea)} mm²`] : null,
         r.hfLoop != null ? ['高频小回路', `${fmt(r.hfLoop, 2)} mm²（最近的去耦电容）`] : null,
         r.corridor != null ? ['通道最窄', `${fmt(r.corridor, 2)} mm`] : null,
-        ['建议线宽', `≥ ${fmt(r.wReq, 2)} mm`],
-        r.dropV != null ? ['直流压降', `${fmt(r.dropV * 1000, 3)} mV`] : null,
+        r.stage === 'R' ? ['约束最紧的铜段', r.widthLimit ? `L${r.widthLimit.layer} · ${r.widthLimit.net} · ${r.widthLimit.oz} oz · 允许温升 ${r.widthLimit.allowRiseC} ℃ · 实宽 ${fmt(r.widthLimit.w,2)} / 初筛 ${fmt(r.wReq,2)} mm` : '无可采样线段'] : ['建议线宽', `≥ ${fmt(r.wReq,2)} mm`],
+        r.dropV != null ? ['平均电流压降', `${fmt(r.dropV*1000,3)} mV${r.retMode==='incomplete' ? '（仅去程）' : ''}`] : null,
+        r.peakDropV != null ? ['单负载峰值回路压降', `${fmt(r.peakDropV*1000,3)} mV`] : null,
         r.spread != null ? ['路径不确定度', `约 ±${fmt(r.spread, 1)} mm（候选路径的离散程度）`] : null,
       ].filter(Boolean);
       put($('right'), 
@@ -5788,6 +6050,9 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
       put($('right'), 
         h('h3', {}, '温度'),
         kv([['环境', `${fmt(base.ta, 1)} °C`], ['总功耗', `${fmt(base.P * 1000, 0)} mW`], ['板面最高', `无散热 ${fmt(base.tmax, 1)} °C · 有散热 ${fmt(cfg.tmax, 1)} °C`], ['能量核对', `散出 ${fmt(cfg.loss * 1000, 1)} mW / 输入 ${fmt(cfg.P * 1000, 1)} mW`]]),
+        cfg.copperByLayerW?.length ? kv([['热模型', cfg.model], ['各层铜损', cfg.copperByLayerW.map((w,l)=>`L${l+1} ${fmt(w*1000,2)} mW`).join(' · ')],
+          ['电流依据',cfg.copperNotes.join('、')], ...(cfg.layerMaxC ? [['各层最高估温',cfg.layerMaxC.map((t,l)=>`L${l+1} ${fmt(t,1)} ℃`).join(' · ')]] : []),
+          ...(cfg.missingCopper.length ? [['未计入的铜路',cfg.missingCopper.join('、')]] : [])]) : null,
         h('h4', {}, '器件结温（无散热 → 有散热）'),
         kv(base.parts.map((q) => { const c = cfg.parts.find((x) => x.ref === q.ref); return [q.ref, `${fmt(q.tj, 1)} → ${fmt(c ? c.tj : null, 1)} °C（板 ${fmt(c ? c.tb : q.tb, 1)} °C，上限 ${q.tjmax} °C）`]; })),
         this.findingsBox(cfg.findings),

@@ -1,20 +1,41 @@
-"""Search one PCB face for component positions and orientations from pad-level constraints."""
+"""Search positions and orientations using pad, face, access and transition constraints."""
 import argparse
 import hashlib
 import json
+from itertools import product
 from pathlib import Path
 
 import numpy as np
 
 
-def rotate(x, y, turn):
+class NoPlacement(ValueError):
+    pass
+
+
+def faces(side):
+    if side not in ("top", "bottom", "both"):
+        raise ValueError(f"无效板面 {side}")
+    return {"top", "bottom"} if side == "both" else {side}
+
+
+def obstacle_items(data):
+    for row in data["obstacles"]:
+        if isinstance(row, dict):
+            yield box4(row["bounds"]), faces(row.get("side", "both"))
+        else:
+            yield box4(row), faces("both")
+
+
+def rotate(x, y, turn, side="top"):
+    if side == "bottom":
+        y = -y
     return ((x, y), (-y, x), (-x, -y), (y, -x))[turn]
 
 
-def rotated_bounds(bounds, turn):
+def rotated_bounds(bounds, turn, side="top"):
     x0, y0, x1, y1 = bounds
-    a, b = rotate(x0, y0, turn)
-    c, d = rotate(x1, y1, turn)
+    a, b = rotate(x0, y0, turn, side)
+    c, d = rotate(x1, y1, turn, side)
     return np.array([min(a, c), min(b, d), max(a, c), max(b, d)])
 
 
@@ -30,11 +51,35 @@ def box4(values):
     return bounds
 
 
+def tool_bounds(part):
+    """Local left/bottom/right/top access beyond the footprint, before rotation."""
+    margin = np.asarray(part.get("access_mm", [0, 0, 0, 0]), dtype=float)
+    if margin.shape != (4,) or not np.isfinite(margin).all() or np.any(margin < 0):
+        raise ValueError("access_mm must contain four non-negative finite distances")
+    return box4(part["bounds"]) + margin * [-1, -1, 1, 1]
+
+
 class Search:
     def __init__(self, data):
         self.data = data
         self.parts = data["parts"]
         self.refs = list(self.parts)
+        self.options, self.sides = {}, {}
+        for ref, part in self.parts.items():
+            allowed = part.get("sides", [part.get("side", "top")])
+            if not allowed or len(set(allowed)) != len(allowed) or not set(allowed) <= {"top", "bottom"}:
+                raise ValueError(f"无效候选板面 {ref}")
+            self.sides[ref] = allowed[0]
+            if len(allowed) > 1:
+                self.options[ref] = allowed
+        if self.options:
+            return
+        self.transitions = {}
+        for via in data.get("transitions", []):
+            if (not via.get("id") or not via.get("net") or len(via["xy"]) != 2
+                    or not np.isfinite(via["xy"]).all() or not np.isfinite(via["diameter_mm"]) or via["diameter_mm"] <= 0):
+                raise ValueError("需给出贯穿两面的同网过孔、孔盘直径和坐标")
+            self.transitions.setdefault(via["net"], []).append(via["xy"])
         self.poses = {}
         self.boxes = {}
         self.pool = {}
@@ -43,11 +88,13 @@ class Search:
         step, gap = data["grid_mm"], data["gap_mm"]
         if not np.isfinite([step, gap]).all() or step <= 0 or gap < 0:
             raise ValueError("Invalid grid or clearance")
-        obstacles = [box4(b) for b in data["obstacles"]]
+        obstacles = list(obstacle_items(data))
         xs, ys = np.meshgrid(np.arange(region[0], region[2], step), np.arange(region[1], region[3], step))
         grid = np.column_stack((xs.ravel(), ys.ravel()))
         for ref, part in self.parts.items():
             bounds = box4(part["bounds"])
+            side = self.sides[ref]
+            occupied = faces("both" if part.get("through") else side)
             choices = []
             for turn in part.get("turns", [0, 1, 2, 3]):
                 if turn not in (0, 1, 2, 3):
@@ -55,14 +102,23 @@ class Search:
                 points = grid
                 if part.get("start") and turn == part["start"][2]:
                     points = np.vstack((grid, part["start"][:2]))
-                boxes = np.tile(points, (1, 2)) + rotated_bounds(bounds, turn)
-                legal = (boxes[:, :2] >= region[:2]).all(axis=1) & (boxes[:, 2:] <= region[2:]).all(axis=1)
-                for obstacle in obstacles:
+                boxes = np.tile(points, (1, 2)) + rotated_bounds(bounds, turn, side)
+                access = np.tile(points, (1, 2)) + rotated_bounds(tool_bounds(part), turn, side)
+                legal = (access[:, :2] >= region[:2]).all(axis=1) & (access[:, 2:] <= region[2:]).all(axis=1)
+                if "max_shift_mm" in part:
+                    radius = float(part["max_shift_mm"])
+                    if not np.isfinite(radius) or radius < 0 or not part.get("start"):
+                        raise ValueError(f"Invalid displacement limit for {ref}")
+                    legal &= np.linalg.norm(points - part["start"][:2], axis=1) <= radius
+                for obstacle, layers in obstacles:
+                    if not occupied.intersection(layers):
+                        continue
                     legal &= ~overlaps(boxes, obstacle, gap)
-                choices.append(np.column_stack((points, np.full(len(points), turn), boxes))[legal])
+                    legal &= ~overlaps(access, obstacle, 0)
+                choices.append(np.column_stack((points, np.full(len(points), turn), boxes, access))[legal])
             self.pool[ref] = np.vstack(choices)
             if not len(self.pool[ref]):
-                raise ValueError(f"No legal slot for {ref}")
+                raise NoPlacement(f"No legal slot for {ref}")
         if not data["profiles"] or len({p["name"] for p in self.paths}) != len(self.paths):
             raise ValueError("Supply distinct path names and at least one objective profile")
         if not self.refs or not self.paths:
@@ -95,8 +151,11 @@ class Search:
         pool = self.pool[ref]
         mask = np.ones(len(pool), dtype=bool)
         for other, box in self.boxes.items():
-            if other != ref:
-                mask &= ~overlaps(pool[:, 3:], box, self.data["gap_mm"])
+            same_face = self.sides[ref] == self.sides[other] or self.parts[ref].get("through") or self.parts[other].get("through")
+            if other != ref and same_face:
+                mask &= ~overlaps(pool[:, 3:7], box[:4], self.data["gap_mm"])
+                mask &= ~overlaps(pool[:, 7:], box[:4], 0)
+                mask &= ~overlaps(pool[:, 3:7], box[4:], 0)
         return pool[mask]
 
     def assign(self, ref, row):
@@ -109,11 +168,11 @@ class Search:
             return self.data["anchors"][name][:2]
         dx, dy = self.parts[owner]["pads"][pin][:2]
         if owner == ref:
-            offsets = np.array([rotate(dx, dy, t) for t in range(4)])
+            offsets = np.array([rotate(dx, dy, t, self.sides[owner]) for t in range(4)])
             moved = rows[:, :2] + offsets[rows[:, 2].astype(int)]
             return moved[:, 0], moved[:, 1]
         x, y, t = self.poses[owner]
-        dx, dy = rotate(dx, dy, t)
+        dx, dy = rotate(dx, dy, t, self.sides[owner])
         return x + dx, y + dy
 
     def measure(self, path, ref=None, rows=None):
@@ -121,7 +180,25 @@ class Search:
         legs = list(zip(points, points[1:]))
         if path.get("loop"):
             legs.append((points[-1], points[0]))
-        length = sum(np.hypot(x - u, y - v) for (x, y), (u, v) in legs)
+        pins = path["pins"]
+        names = pins + (pins[:1] if path.get("loop") else [])
+        length = 0.
+        for ((x, y), (u, v)), a, b in zip(legs, names, names[1:]):
+            ra, pa = a.rsplit(".", 1)
+            rb = b.rsplit(".", 1)[0]
+            sa = self.sides.get(ra, self.data.get("anchor_sides", {}).get(a, "top"))
+            sb = self.sides.get(rb, self.data.get("anchor_sides", {}).get(b, "top"))
+            if sa == sb:
+                length += np.hypot(x-u, y-v)
+                continue
+            net = self.parts[ra]["pads"][pa][2] if ra in self.parts else self.data["anchors"][a][2]
+            sites = self.transitions.get(net, [])
+            if not sites:
+                raise NoPlacement(f"跨面连接 {a} → {b} 缺少 {net} 的贯穿过孔")
+            z = self.data.get("board_thickness_mm")
+            if z is None or not np.isfinite(z) or z <= 0:
+                raise ValueError("跨面路径需要正的 board_thickness_mm")
+            length += np.minimum.reduce([np.hypot(x-i,y-j) + np.hypot(u-i,v-j) + z for i,j in sites])
         area = 0.
         if path.get("loop"):
             x = np.broadcast_arrays(*[p[0] for p in points])
@@ -134,6 +211,23 @@ class Search:
         return weights[path["group"]] * (length + np.sqrt(area))
 
     def solve(self, weights, seed, restarts):
+        if self.options:
+            best = None
+            failures = []
+            for sides in product(*self.options.values()):
+                parts = dict(self.parts)
+                for ref, side in zip(self.options, sides):
+                    parts[ref] = dict(parts[ref], sides=[side])
+                try:
+                    plan = Search(dict(self.data, parts=parts)).solve(weights, seed, restarts)
+                except NoPlacement as exc:
+                    failures.append(str(exc))
+                    continue
+                if best is None or plan["cost"] < best["cost"]:
+                    best = plan
+            if best is None:
+                raise NoPlacement(f"没有可行的板面组合 {failures[:3]}")
+            return best
         rng = np.random.default_rng(seed)
         best = None
         for attempt in range(restarts):
@@ -143,8 +237,16 @@ class Search:
                 x0, y0, x1, y1 = self.parts[ref]["bounds"]
                 return (x1 - x0) * (y1 - y0)
             order = sorted(self.refs, key=size, reverse=True)
-            for ref in order:
-                choices = self.feasible(ref)
+            while order:
+                if any("access_mm" in p for p in self.parts.values()):
+                    # In dense assemblies a smaller part can have the last available slot.
+                    slots = {ref: self.feasible(ref) for ref in order}
+                    ref = min(order, key=lambda name: len(slots[name]))
+                    choices = slots[ref]
+                else:
+                    ref = order[0]
+                    choices = self.feasible(ref)
+                order.remove(ref)
                 if not len(choices):
                     break
                 index = int(rng.integers(len(choices)))
@@ -178,9 +280,9 @@ class Search:
                     length, area = self.measure(p)
                     metrics[p["name"]] = {"span_mm": float(length), "envelope_mm2": float(area),
                                           "points": [list(self.pad(n, None, None)) for n in p["pins"]]}
-                best = {"cost": float(score), "poses": dict(self.poses), "metrics": metrics}
+                best = {"cost": float(score), "poses": dict(self.poses), "sides": dict(self.sides), "metrics": metrics}
         if best is None:
-            raise ValueError("No complete legal placement found with these starts and grid")
+            raise NoPlacement("No complete legal placement found with these starts and grid")
         return best
 
 

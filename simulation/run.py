@@ -20,7 +20,7 @@ Cp x n 1.2p
 .ends GENERIC_BEAD"""
 PARAM = re.compile(r"([a-z][a-z0-9_]*)=([-+.\dEe]+)")
 SIGNED = {"ambient_c", "skin_c", "hot_c", "start_v", "end_v"}
-ALLOW_ZERO = {"idle_a", "self_w", "ripple_peak_v", "load_w", "max_charge_a", "ambient_rh"}
+ALLOW_ZERO = {"idle_a", "self_w", "ripple_peak_v", "load_w", "max_charge_a", "ambient_rh", "board_return_ohm"}
 
 
 def find_ngspice(explicit=None):

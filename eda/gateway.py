@@ -51,6 +51,17 @@ def start_gateway(api_dir):
     return proc, log_file
 
 
+def default_api_dir():
+    skill_dir = Path(os.environ.get("CODEX_HOME") or Path.home()/".codex") / "skills"
+    candidates = [
+        Path(os.environ.get("LOCALAPPDATA", Path.home())) / "pcb-design-workbench/easyeda-api-0394d633",
+        skill_dir / "magpie-skills/.skills/easyeda-api",
+        skill_dir / "easyeda-api",
+    ]
+    return next((p for p in candidates if (p/"scripts/bridge-server.mjs").is_file()
+                 and (p/"node_modules/ws/package.json").is_file()), candidates[0])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--start", action="store_true", help="仅在未找到服务时启动 Bridge")
@@ -63,7 +74,7 @@ def main():
     if not args.start:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
-    api_dir = args.api_dir or Path(os.environ.get("LOCALAPPDATA", Path.home())) / "pcb-design-workbench/easyeda-api-0394d633"
+    api_dir = args.api_dir or default_api_dir()
     proc = None
     if report["state"] == "service_missing":
         try:

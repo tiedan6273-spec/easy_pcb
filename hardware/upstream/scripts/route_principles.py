@@ -22,7 +22,7 @@ TIERS = [
     (1, "射频与天线", ["RF50"], "照抄参考设计，最短最直、0 过孔、不分叉，先占住最好的位置"),
     (2, "时钟源", ["XTAL"], "晶振线 ≤ 5 mm、0 过孔，负载电容贴着晶振，下方完整地"),
     (3, "开关回路与高压", ["SW", "HV"], "热回路面积最小、开关节点铜最小；高压先定间距和爬电"),
-    (4, "高速差分", ["USB90", "DIFF100"], "成对、同层、等距、等长，过孔成对"),
+    (4, "高速差分", ["USB90", "DIFF100", "DIFF_NATIVE"], "成对、同层、等距、等长，过孔成对"),
     (5, "单端时钟", ["CLK"], "短、少过孔、远离模拟和射频，有完整参考平面"),
     (6, "模拟敏感", ["ANALOG"], "远离攻击网络，走在地的正上方，必要时包地"),
     (7, "电源", ["PWR_MAIN", "PWR_LOW"], "先干线后支路，宽线或铺铜；去耦电容就近到引脚"),
@@ -328,7 +328,9 @@ def proj(x, y, s):
 def check_diff_pairs(ctx, nets, classes, routed_len):
     by = {n["name"]: n for n in nets}
     cons_pairs = [(p["p"], p["n"]) for p in (ctx.cons.get("pairs") or []) if p.get("p") in by and p.get("n") in by]
-    pairs = cons_pairs or pair_names([n["name"] for n in nets if n["segs"]])
+    authoritative = "native_layer_ids" in ctx.cons
+    pairs = cons_pairs if authoritative else cons_pairs or pair_names([n["name"] for n in nets if n["segs"]])
+    limits = {(p["p"],p["n"]):p.get("max_skew_mm") for p in ctx.cons.get("pairs", [])}
     others = [(n["name"], s) for n in nets for s in n["segs"] if not s[6] and classes[n["name"]] != "GND"]
     idx = SegIndex(others)
     found = []
@@ -395,6 +397,9 @@ def check_diff_pairs(ctx, nets, classes, routed_len):
                 ctx.add("RTD-07", "P3", nm, l, (x, y), f"差分对 {nm} 与 {on} 并行 {L:.1f} mm、边距 {e:.2f} mm（建议 ≥ 2 倍对内线距且 ≥ 3 倍线宽）", round(e, 3), metric="VF-28")
         # RTD-04 对内长度差
         lo, hi = PAIR_SKEW.get(cls, PAIR_DEFAULT_SKEW)
+        if authoritative:
+            specified = limits.get((a,b))
+            lo = hi = specified if specified is not None else math.inf
         skew = abs(routed_len.get(a, 0) - routed_len.get(b, 0))
         if skew > hi:
             ctx.add("RTD-04", "P1" if imped else "P2", nm, None, None, f"差分对 {nm} 长度差 {skew:.2f} mm（{cls} 上限 {hi}）", round(skew, 2), metric="VF-28")

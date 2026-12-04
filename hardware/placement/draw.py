@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from place import rotate, rotated_bounds
+from place import obstacle_items, rotate, rotated_bounds
 
 COLORS = ["#c44620", "#13778a", "#744bb4", "#2879b1", "#926d15", "#287551"]
 INK = "#183448"
@@ -22,7 +22,7 @@ def font(size):
     return ImageFont.load_default(size=size)
 
 
-def draw(project, result, output, group, routes=None):
+def draw(project, result, output, group, routes=None, side="both"):
     data = json.loads(project.read_text(encoding="utf-8-sig"))
     plans = json.loads(result.read_text(encoding="utf-8-sig"))
     if plans["project_sha256"] != hashlib.sha256(project.read_bytes()).hexdigest():
@@ -61,18 +61,24 @@ def draw(project, result, output, group, routes=None):
             _,v=pos((xmin,val))
             pen.line((x0,v,pos((xmax,val))[0],v),fill="#e5eaed")
             label((x0-4,v),str(val),13,anchor="rm")
-        for b in data["obstacles"]:
+        sides = plan.get("sides", {})
+        for b, occupied in obstacle_items(data):
+            if side != "both" and side not in occupied:
+                continue
             clipped=[max(b[0],xmin),max(b[1],ymin),min(b[2],xmax),min(b[3],ymax)]
             if clipped[0]<clipped[2] and clipped[1]<clipped[3]:
                 pen.rectangle(box_points(clipped),fill="#dce2e4",outline="#c1cbd0")
         centers={}
         for ref,(x,y,t) in plan["poses"].items():
             part=data["parts"][ref]
-            b=rotated_bounds(part["bounds"],t)+[x,y,x,y]
-            pen.rectangle(box_points(b),fill="#ecf1f5",outline="#61798b",width=2)
+            face = sides.get(ref, part.get("side","top"))
+            if side != "both" and side != face:
+                continue
+            b=rotated_bounds(part["bounds"],t,face)+[x,y,x,y]
+            pen.rectangle(box_points(b),fill=None if face=="bottom" else "#ecf1f5",outline="#be7844" if face=="bottom" else "#61798b",width=2)
             centers[ref]=pos(((b[0]+b[2])/2,(b[1]+b[3])/2))
             for dx,dy,*_ in part["pads"].values():
-                a,c=rotate(dx,dy,t)
+                a,c=rotate(dx,dy,t,face)
                 u,v=pos((x+a,y+c))
                 pen.ellipse((u-2,v-2,u+2,v+2),fill="#8498a8")
         board_links=0
@@ -92,18 +98,32 @@ def draw(project, result, output, group, routes=None):
                         continue
                     if math.dist(line[0],points[j])>1e-5 or math.dist(line[-1],points[(j+1)%len(points)])>1e-5:
                         raise ValueError("Trial geometry does not match placement")
-                    pen.line([pos(p) for p in line],fill=line_color,width=2 if piece["internal"] else 5)
+                    owner = piece["a"].rsplit(".",1)[0]
+                    chunks = piece.get("pieces", [{"side": sides.get(owner,"top"), "points": line}])
+                    for chunk in chunks:
+                        if side in ("both", chunk["side"]) and len(chunk["points"]) > 1:
+                            pen.line([pos(p) for p in chunk["points"]], fill=line_color, width=2 if piece["internal"] else 5)
+                    if piece.get("via"):
+                        u,v = pos(chunks[0]["points"][-1])
+                        pen.ellipse((u-5,v-5,u+5,v+5),outline=line_color,width=2)
                     if not piece["internal"]:
                         board_links+=1
-                        total_trial+=sum(math.dist(a,b) for a,b in zip(line,line[1:]))
+                        total_trial+=sum(math.dist(a,b) for a,b in zip(line,line[1:])) + piece.get("barrel_mm",0)
             else:
                 chain=points+([points[0]] if path.get("loop") else [])
-                pen.line([pos(p) for p in chain],fill=line_color,width=3)
-            for pt in points:
+                names=path["pins"] + (path["pins"][:1] if path.get("loop") else [])
+                for j,(a,b) in enumerate(zip(chain,chain[1:])):
+                    faces = [sides.get(pin.rsplit(".",1)[0],data.get("anchor_sides",{}).get(pin,"top")) for pin in names[j:j+2]]
+                    if side=="both" or faces==[side,side]:
+                        pen.line([pos(a),pos(b)],fill=line_color,width=3)
+            for pin,pt in zip(path["pins"],points):
+                if side not in ("both", sides.get(pin.rsplit(".",1)[0],data.get("anchor_sides",{}).get(pin,"top"))):
+                    continue
                 u,v=pos(pt)
                 pen.ellipse((u-3,v-3,u+3,v+3),fill=line_color,outline="white")
         for ref,(u,v) in centers.items():
-            label((u,v),ref,15,anchor="mm",stroke_width=2,stroke_fill="white")
+            bottom = sides.get(ref) == "bottom"
+            label((u,v+(13 if bottom and side=="both" else 0)),ref+(" 背" if bottom else ""),15,anchor="mm",stroke_width=2,stroke_fill="white")
         legend_x=left
         for n,p in enumerate(paths):
             key=p["name"]
@@ -112,7 +132,7 @@ def draw(project, result, output, group, routes=None):
             label((legend_x+31,y0+40),legend,16,anchor="lm")
             legend_x+=44+pen.textlength(legend,font=style[16])
         spans=sum(plan["metrics"][p["name"]]["span_mm"] for p in paths)
-        caption=(f"器件间试走 {board_links} 段，共 {total_trial:.2f} mm" if routes else f"焊盘中心投影总长 {spans:.2f} mm")
+        caption=(f"器件间试走 {board_links} 段，共 {total_trial:.2f} mm" if routes else f"焊盘路径估计 {spans:.2f} mm")
         label((left,y0+63),caption,18)
     footer=labels.get(group+"_footer", labels.get("footer","灰色为固定障碍。网格坐标单位为 mm。"))
     label((32,page.height-44),footer,18)
@@ -126,6 +146,7 @@ if __name__ == "__main__":
     parser.add_argument("png",type=Path)
     parser.add_argument("--group",required=True)
     parser.add_argument("--routes",type=Path)
+    parser.add_argument("--side", choices=["top","bottom","both"], default="both")
     args=parser.parse_args()
     overlay=json.loads(args.routes.read_text(encoding="utf8")) if args.routes else None
-    draw(args.project,args.candidates,args.png,args.group,overlay)
+    draw(args.project,args.candidates,args.png,args.group,overlay,args.side)

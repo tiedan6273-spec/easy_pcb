@@ -40,7 +40,7 @@ def main():
             proc = subprocess.run(cmd, capture_output=True)
             assert proc.returncode == code, proc.stderr
         # Use the desktop export shape for a missing footprint and a later circuit revision.
-        parts = {"U2": {"8": "CFG"}, "J2": {"1": "VCC", "2": ""}}
+        parts = {"U26": {"8": "CFG"}, "J17": {"1": "VCC", "2": ""}}
         def export(pin_map, path):
             data = {ref: {"props": {"Designator": ref},
                           "pinInfoMap": {pin: {"net": net} for pin, net in pins.items()}}
@@ -48,17 +48,17 @@ def main():
             path.write_text(json.dumps({"components": data}), encoding="utf-8")
 
         export(parts, first)
-        export({"U2": parts["U2"]}, second)
+        export({"U26": parts["U26"]}, second)
         missing = subprocess.run(cmd, capture_output=True)
-        assert missing.returncode == 1 and b"J2" in missing.stdout
-        revised = {**parts, "R2": {"1": "CFG", "2": "GND"}, "C2": {"1": "CFG", "2": "GND"}}
+        assert missing.returncode == 1 and b"J17" in missing.stdout
+        revised = {**parts, "R145": {"1": "CFG", "2": "GND"}, "C174": {"1": "CFG", "2": "GND"}}
         export(revised, first)
         export(parts, second)
         stale = subprocess.run(cmd, capture_output=True)
-        assert stale.returncode == 1 and b"R2" in stale.stdout and b"C2" in stale.stdout
+        assert stale.returncode == 1 and b"R145" in stale.stdout and b"C174" in stale.stdout
         export(revised, second)
         assert subprocess.run(cmd, capture_output=True).returncode == 0
-    print("PASS: track geometry, 0.172 mm gap, layer isolation, J2 absence, two-part ECO and pin maps")
+    print("PASS: track geometry, 0.172 mm gap, layer isolation, J17 absence, two-part ECO and pin maps")
 
 
 if __name__ == "__main__":

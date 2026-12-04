@@ -53,7 +53,8 @@ def parallel_spans(pos, neg, spec):
 
 
 def extract(path, cfg):
-    uuid, digest, tracks = read_tracks(path, None, cfg.get("board_uuid"))
+    issues = []
+    uuid, digest, tracks = read_tracks(path, None, cfg.get("board_uuid"), None if cfg.get("strict") else issues)
     layers = stack_records(path, uuid)
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
         raise ValueError("读取期间板图发生变更，请在保存后的同一副本上重试")
@@ -81,7 +82,7 @@ def extract(path, cfg):
     if not result:
         raise ValueError("请指定单线网名或差分网络对")
     return {"board_sha256": digest, "board_uuid": uuid,
-            "reference": cfg["reference"], "sections": result}
+            "reference": cfg["reference"], "sections": result, "skipped_lines": issues}
 
 
 if __name__ == "__main__":
