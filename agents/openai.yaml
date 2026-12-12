@@ -1,4 +1,4 @@
 interface:
   display_name: "原理图与 PCB 设计工作台"
-  short_description: "用嘉立创绘制多页原理图，比较双面布局与接口走线，复核高速链路、温升和电源测点"
-  default_prompt: "请用 $pcb-design-workbench 对照我的板图和器件资料，完成本次设计或评审，并记录可以回读的结果。"
+  short_description: "嘉立创画板与改板，按需复核差分回流、制造间距、原生规则和供电仿真"
+  default_prompt: "请用 $pcb-design-workbench 确认当前版次和工作范围，只做相关设计与验证，区分本次结果和历史记录。"

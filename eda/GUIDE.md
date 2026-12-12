@@ -2,6 +2,8 @@
 
 本页命令从解压后的 `pcb-design-workbench` 目录运行。离线生成已有预设器件的工程只需 Node.js；与桌面客户端交互需要安装嘉立创 EDA 专业版。迁移推荐 Node.js 22 LTS 或更高版本，首版使用 Node.js 24.21.0、Windows 和嘉立创桌面 4.1.60。使用上游官方器件库搜索、导入、自动布线或截图工具时，安装上游验证的桌面 4.1.94 或更新兼容版。[客户端下载](https://lceda.cn/page/download) · [Node.js 下载](https://nodejs.org/en/download) · [上游 CLI 说明](generator/docs/cli.md)
 
+接手已有工程先按[改板与续跑](../review/改板与续跑.md)选择最短适用路径。只动 PCB 时从工作副本和 PCB 网表开始，跳过新建样板、逐页看图和原理图导出。仅在调整原理图或排查实际电气不一致时进入相应原理图步骤。
+
 PCB 画布看不到铺铜、出现白色高亮或反复提示 Bridge 重连时，先用[显示与连接排查](显示与连接排查.md)核对交付文件、视图和本地服务。
 
 多页 SoC、存储器及多路供电项目，先按[泰山派原理图的绘制与读回示例](多页原理图.md)建立页间信号表、统一相似通道的读图方向，把去耦和取样注释放到对应焊盘。
@@ -17,9 +19,9 @@ node .\test\eda-smoke.mjs --two-sheet --native
 
 双页样板把 R1 与 R2 分在 Input、Load 两页。LINK 连接 R1.2 与 R2.1，RETURN 连接 R1.1 与 R2.2。两页的每个网络均有电气端口。焊盘位于顶层，RETURN 经过两颗过孔与一段底层走线返回。此样板用于验证迁移和连通性。[单页设计](../test/eda-sample.json) · [双页设计](../test/eda-two-sheet.json) · [原生冒烟入口](../test/eda-smoke.mjs)
 
-首版实测的桌面版本为 4.1.60.198f38ab。双页板临时写入的铜线在重新打开后按相同图元 ID 读回，清除并保存后再次复核。两份原生网表的四个引脚一致，原理图 ERC 为 0，PCB DRC 保留 1 条 **Netlist Error / Import Changes**；该板仍待同步复核。通用 Bridge 已完成健康检查及只读窗口枚举，绘图写入经独立桌面 CLI 会话验证。[本版脱敏验收结果](../test/eda-verified.json)
+首版实测的桌面版本为 4.1.60.198f38ab。双页板临时写入的铜线在重新打开后按相同图元 ID 读回，清除并保存后再次复核。两份原生网表的四个引脚一致，原理图 ERC 为 0。早期样板未完成 **Import Changes**，因此当时保留 1 条 **Netlist Error**；该记录只说明绘图和回读已通过，不表示网表同步已完成。通用 Bridge 已完成健康检查及只读窗口枚举，绘图写入经独立桌面 CLI 会话验证。[本版脱敏验收结果](../test/eda-verified.json)
 
-在另一份新样板中，向 `pcb_Document.importChanges` 显式传入关联原理图 UUID，执行导入并保存。两个操作都返回成功，重开后两颗元件的坐标、角度、层，四段铜线的端点、层、线宽，两颗过孔的坐标、直径、孔径，以及四个焊盘的网络完全一致。严格 PCB DRC 同步前后都报告同一条 `Import Changes`。处理真实项目时，应打开差异表逐项定位并保留未消除的条目。
+需要修复同步差异时，在可丢弃的工程副本中向 `pcb_Document.importChanges` 传入工程索引中的**原理图 UUID**。页面 UUID 不能用于此处。保存并重开后，逐项核对引脚、封装、网络规则及严格 DRC。若仍有差异，先定位器件绑定和焊盘号。网表同步、未连和物理间距要分别验收。详见[布线收尾与网表清零](../review/布线收尾与网表清零.md)。
 
 ## 从需求生成可编辑工程
 
@@ -36,13 +38,19 @@ node $build --design $src --dir $dest --plan
 node $build --design $src --dir $dest --report "$dest-build.json"
 ```
 
-4. 编辑现有工程前，先保存当前文档，再将含 `.eprj3`、`sch/` 和 `pcb/` 的整个目录复制到新工作目录。选中副本，核对路径与文档 UUID 后增量修改。生成器的 `--force` 会重建工程文件，`--keep-layout` 只复用元件坐标；有锁定对象、手工走线或铺铜时，优先在副本上原位编辑。可通过上游命令添加符号、封装、线段、网标、文本和区域，也可读写本地库。[绘图字段](generator/docs/ai-layout.md) · [器件、封装和多单元符号](generator/docs/build.md) · [增量编辑](generator/docs/workflow.md)
-5. 打开原理图每一页，检查网名压线、文字重叠、跨页箭头、引脚连接、页边距和电源流向。再看 PCB 的器件分区、关键电源回流、去耦、过孔、连接器朝向、板边与开槽、装壳净空、丝印极性和测试点。
-6. 读取编辑器全工程原理图网表与 PCB 网表，按位号/引脚号比对到声明。重新铺铜，分别保存、重开，并运行严格原生 ERC/DRC；报告保留每条类别、数量与位置。同步差异可点开 DRC 的 **Import Changes**，核对器件绑定、封装、焊盘号与更新预览；确认后在副本更新并复跑。发布前按板厂工艺核对 Gerber、钻孔、贴装坐标、BOM、极性和丝印；本地线段数量、源文件或 DRC 分数均不能替代原生输出与制造文件复核。[生成器规则](generator/docs/checks.md)
+4. 编辑现有工程前，先确认目标是否包含未保存修改，避免静默保存或丢弃用户现场。按已确认的基线将含 `.eprj3`、`sch/` 和 `pcb/` 的整个目录复制到新工作目录。选中副本，核对路径与文档 UUID 后增量修改。生成器的 `--force` 会重建工程文件，`--keep-layout` 只复用元件坐标；有锁定对象、手工走线或铺铜时，优先在副本上原位编辑。可通过上游命令添加符号、封装、线段、网标、文本和区域，也可读写本地库。[绘图字段](generator/docs/ai-layout.md) · [器件、封装和多单元符号](generator/docs/build.md) · [增量编辑](generator/docs/workflow.md)
+5. 新建图纸时打开原理图每一页，检查网名压线、文字重叠、跨页箭头、引脚连接、页边距和电源流向。再看 PCB 的器件分区、关键电源回流、去耦、过孔、连接器朝向、板边与开槽、装壳净空、丝印极性和测试点。
+6a. 改铜时保留 `POUR` 区域定义、优先级和手工 `FILL`。仅在副本中隔离旧 `POURED` 缓存，核明确实处于未填充状态。按工程设计查应直连的端点、异网间距、走线、钻孔和板边。电气关系不变时用原生 PCB 逐脚网表和规则对照基线。新建、改变连接或同步封装时再比对同版原理图与 PCB。出现 Import Changes 先定位对象，不得自动全量导入。
+
+6b. 应直连路径无未连、几何和逐脚差异已处理后逐对象重铺。有意通过平面接通的端点单列，必须在重铺后用实铜闭合验证。保存、关闭并从同一工程路径重开，复核工程名、PCB UUID、板哈希和填充区数量，再运行后铺铜 DRC、参考地连续性、实际铜形、制造层检查和任务所需的复算。报告保留每条类别、数量与位置。发布前按板厂工艺核对 Gerber、钻孔、贴装坐标、BOM、极性和丝印；本地线段数量、源文件或 DRC 分数均不能替代原生输出与制造文件复核。[生成器规则](generator/docs/checks.md)
 
 ## 三种编辑器入口
 
-### 桌面 CLI
+### 嘉立创插件与桌面 CLI
+
+有 `lceda` 插件时先用 `lceda_pro_help`，按需 `lceda_pro_discover` 或查看指定命令的帮助，再用 `lceda_pro_call` 调用 `doctor`、`session`、`doc` 等。按实际 schema 使用，`ok` 与业务返回值分别判定。插件缺少目标操作或用户指定 CLI 时，用同一客户端的 CLI。避免多个会话同时写同一副本。
+
+`.eprj3` 文件夹工程可能双向同步。外部写源文件前先隔离副本，客户端正在写入时不要并行改磁盘。会话迟迟停在 `notLoaded` 时按[续跑指南](../review/改板与续跑.md)处理。
 
 PowerShell 可将以下变量设为实际安装路径。Node 封装会捕获 Windows 图形程序的标准输出；`test/eda-smoke.mjs --native` 可直接用于诊断。
 
@@ -59,7 +67,7 @@ node -e "const c=require('./eda/generator/scripts/lib/cli.js');console.log(c.run
 | 原理图网表与规则 | 先打开同一原理图下各页，读取 `(await eda.sch_ManufactureData.getNetlistFile('sch','JLCEDA')).text()`；`eda.sch_Drc.check(true,false,true)` 输出详细结果。 |
 | PCB 网表与规则 | `JSON.parse(await eda.pcb_Net.getNetlist()).components`；按 `props.Designator`、`pinInfoMap` 导出全部焊盘网络。用 `eda.pcb_Drc.check(true,false,true)` 取详细规则。 |
 | 原生绘制与保存 | `eda.pcb_PrimitiveLine.create(net,layer,x1,y1,x2,y2,width)` 返回新图元；记下 ID，保存、重开后读取对象及几何。用 `eda.sch_Document.save()` 或 `eda.pcb_Document.save()` 保存当前页。 |
-| 重铺铜 | 在确认的 PCB 标签内检查 `eda.pcb_PrimitivePour` 当前版本接口。支持时 `await eda.pcb_PrimitivePour.rebuildAllCopperRegions()`；仅具有 `rebuildCopperRegions()` 时复核内层，或在专业版界面执行全板重铺。读取填充区的网络/层/数量并确认返回路径、保存并重开，再执行 PCB DRC。样板有两过孔且没有铜区，重铺效果应在带铜区的工作副本确认。 |
+| 重铺铜 | 4.1.60 先用 `eda.pcb_PrimitivePour.getAll()` 枚举铜区，再逐个 `get(id)` 并 `await pour.rebuildCopperRegion()`。不要优先尝试未经验证的 `rebuildAllCopperRegions()` 或复数 `rebuildCopperRegions()`。保存并重开同一副本后，核对工程名、PCB UUID、板文件 SHA-256、填充区数量、网络和层，再运行后铺铜 DRC。 |
 | 官方库和出图 | 在 4.1.94+ 使用 `node .\eda\generator\scripts\eda.js search --q "目标型号"`、`pins --lcsc C编号`、`screenshot --dir 工程目录 --doc pcb --out 输出目录`。在线器件身份按厂商料号、封装、引脚与原厂手册再次核实。 |
 
 4.1.60 也能用原生库 API 查询真实器件。将 `$index` 指向上述匿名样板或工作副本的索引文件；脚本打开独立会话，只向系统器件库查询，下列两种检索都实测返回电阻 `C25804 / 0603WAF1002T5E / R0603`。精确查询同时读回器件、符号和封装 UUID；选型时还应核对所需阻值、功率和公差。[只读器件查询脚本](library.mjs)

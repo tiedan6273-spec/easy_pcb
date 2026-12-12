@@ -20,9 +20,12 @@ def verify(board, gerber, paired, board_only):
         receipt = json.loads(path.read_text(encoding="utf-8-sig"))
         if not isinstance(receipt, dict):
             raise ValueError(f"{path} 需要包含校验字段的 JSON 对象")
-        # A file that already declares a Gerber hash must agree even in board-only mode.
-        keys = list(expected) if require_gerber or "gerber_sha256" in receipt else ["board_sha256"]
-        mismatches = [k for k in keys if str(receipt.get(k, "")).lower() != expected[k]]
+        # Native exports also use cam_sha256. Verify every declared alias, even
+        # in board-only mode. A paired record cannot omit both fields.
+        aliases = [k for k in ("gerber_sha256", "cam_sha256") if k in receipt]
+        keys = ["board_sha256"] + (aliases or (["gerber_sha256"] if require_gerber else []))
+        mismatches = [k for k in keys
+                      if str(receipt.get(k, "")).lower() != expected.get(k, expected["gerber_sha256"])]
         rows.append({"file": str(path), "checked": keys, "mismatches": mismatches})
     return {**expected, "all_match": bool(rows) and all(not row["mismatches"] for row in rows), "results": rows}
 
@@ -31,7 +34,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("board", type=Path)
     parser.add_argument("gerber", type=Path)
-    parser.add_argument("--paired", type=Path, nargs="+", default=[], help="必须同时包含 PCB 和 Gerber 哈希的 JSON")
+    parser.add_argument("--paired", type=Path, nargs="+", default=[], help="须有 board_sha256 和 gerber_sha256 或 cam_sha256，双字段均核对")
     parser.add_argument("--board-only", type=Path, nargs="+", default=[], help="仅从板源取几何的截面或 SPICE 工况")
     args = parser.parse_args()
     if not (args.paired or args.board_only):

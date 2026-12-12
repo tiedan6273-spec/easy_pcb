@@ -38,6 +38,7 @@ class Board:
                 self.refs[ref].append(cid)
                 self.part_fp[cid] = attrs.get((cid, "Footprint")) or device_fp.get(attrs.get((cid, "Device")))
         phys = {json.loads(i)[1]: v for k, i, v in rows if k == "LAYER_PHYS"}
+        self.physical = phys
         self.layers = {}
         for kind, key, v in rows:
             if kind == "LAYER" and v.get("use") and v["layerType"] in COPPER_TYPES:
@@ -83,6 +84,10 @@ class Board:
         canvas, pads = fp
         pad = pads[number][0]
         hole = pad.get("hole")
+        # Some SMT library pads encode absence of a drill as a zero-size round hole.
+        if (pad.get("layerId") in (1, 2) and hole and hole.get("holeType") == "ROUND"
+                and hole.get("width") == hole.get("height") == 0):
+            hole = None
         geom = pad.get("defaultPad", {})
         through = (pad.get("layerId") == 12 and pad.get("plated") is True and hole
                    and hole.get("holeType") == "ROUND" and hole.get("width", 0) > 0
