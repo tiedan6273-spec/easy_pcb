@@ -19,11 +19,22 @@ function Resolve-PackageFile([string] $root, [string] $relative) {
     if (-not $path.StartsWith(($root.TrimEnd('\') + '\'), [StringComparison]::OrdinalIgnoreCase)) { throw "Invalid manifest path." }
     return $path
 }
+# Use .NET directly so the native Windows PowerShell child does not depend on
+# the calling shell's PSModulePath for Get-FileHash module discovery.
+function Get-PackageSha256([string] $path) {
+    $stream = [IO.File]::OpenRead($path)
+    try {
+        $sha = [Security.Cryptography.SHA256]::Create()
+        try { return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '') }
+        finally { $sha.Dispose() }
+    } finally { $stream.Dispose() }
+}
+
 function Test-PackageFiles([string] $root) {
     foreach ($file in $manifest.files) {
         $path = Resolve-PackageFile $root $file.path
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $false }
-        if ((Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash -ne $file.sha256) { return $false }
+        if ((Get-PackageSha256 $path) -ne $file.sha256) { return $false }
     }
     return $true
 }
@@ -31,7 +42,7 @@ function Test-PackageFiles([string] $root) {
 if (Test-Path -LiteralPath $target) {
     $currentManifest = Join-Path $target $manifestFile
     if ((Test-Path -LiteralPath $currentManifest -PathType Leaf) -and
-        (Get-FileHash -Algorithm SHA256 -LiteralPath $currentManifest).Hash -eq (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $source $manifestFile)).Hash -and
+        (Get-PackageSha256 $currentManifest) -eq (Get-PackageSha256 (Join-Path $source $manifestFile)) -and
         (Test-PackageFiles $target)) {
         Write-Output "Verified existing installation: $target"
         return
