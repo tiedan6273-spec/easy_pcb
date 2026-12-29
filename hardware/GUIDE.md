@@ -4,10 +4,11 @@
 
 ## 按问题选择能力
 
-下表和上游参考列出的维度供工程核查。先从工程取证，剩下影响决定的问题每轮最多问两个。见[工作台的逐阶段查漏规则](../SKILL.md#每个阶段主动查漏)。
+下表和上游参考列出的维度供工程核查。先从工程取证，剩下影响决定的问题每轮最多问两个。见[工作台的统一任务与验收流程](../intake/统一工作流.md)。
 
 | 遇到的任务 | 查阅及执行入口 |
 |---|---|
+| BOM预算、缺料或低价国产候选 | [成本与供料](cost/GUIDE.md)、[原厂手册技术替代](cost/技术替代.md)。按准确MPN/SKU、实际工况、价阶、库源和装配口径，保留未证实项；仅候选，不擅自替料。 |
 | 从需求定架构，选择芯片、无线制式、传感器位置 | [需求](upstream/references/01-requirements.md)、[无线选型](upstream/references/02-wireless-selection.md)、[传感器布置](upstream/references/03-sensor-placement.md)。拿接口、用电状态、待机时间、空间和资料版次逐项确认，[输入模板](upstream/assets/requirements-template.md)可直接复制。 |
 | 原理图电气审查与绘制 | [信号可靠性](upstream/references/04-schematic-signals.md)、[电源架构](upstream/references/05-power-architecture.md)、[功耗预算](upstream/references/06-power-budget.md)、[图面](upstream/references/09-schematic-readability.md)、[嘉立创绘图执行](upstream/references/10-easyeda-execution.md)、[原生 MCP](upstream/references/11-eda-mcp-setup.md)。核对供电域、上电顺序、三态与反灌、开漏上拉、串联元件两端、图面标号和封装；使用工作台 EDA 模块进行生成和回读。 |
 | 在指定区域自动摆放主器件、比较关键回路 | [自主摆位](placement/GUIDE.md)可从待摆器件或已有板位开始，导出两组坐标，并按同一硬约束复核关键网络。 |
