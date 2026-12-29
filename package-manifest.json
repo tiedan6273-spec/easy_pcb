@@ -1,6 +1,6 @@
 {
   "name": "pcb-design-workbench",
-  "version": "1.0.8",
+  "version": "1.2.0",
   "algorithm": "SHA-256",
   "files": [
     {
@@ -15,13 +15,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 7622,
-      "sha256": "73b06f03150083806a1befb1138d3405a745ff9d73bcb8e5d734419c31ce31bb"
+      "bytes": 8223,
+      "sha256": "a3f1ead7d6e80304321437163f4d39770844c099d0b902d348bf4a1ebd416b6f"
     },
     {
       "path": "SKILL.md",
-      "bytes": 6359,
-      "sha256": "ecd3a039c6236068288ccea2fdc00a1f206e29e63311448dc5a057ab5f66eb04"
+      "bytes": 5142,
+      "sha256": "151881e0851a27a606c12cf64aefc56207715d48d73e40d88c9ed824baaba571"
     },
     {
       "path": "agents/openai.yaml",
@@ -765,8 +765,8 @@
     },
     {
       "path": "hardware/GUIDE.md",
-      "bytes": 13832,
-      "sha256": "fe423169f2b2cbaaeaba93a27ae2679dc65a176f931a99943bc7573201b9c569"
+      "bytes": 14081,
+      "sha256": "0d22c40d27e8d89af61286028be03d0ce9f07eea2b7f286636acf6839c0ed7bf"
     },
     {
       "path": "hardware/board.py",
@@ -874,6 +874,56 @@
       "sha256": "fe154662301fd558f935f9c217fccbe7a7dac02ff39e648a000589403ff27c7f"
     },
     {
+      "path": "hardware/cost/GUIDE.md",
+      "bytes": 11710,
+      "sha256": "54dbd1d0e8d26c664d4ec21094a72bee4651b28a69c410553a4bdf63a28b7f67"
+    },
+    {
+      "path": "hardware/cost/budget.py",
+      "bytes": 29074,
+      "sha256": "0247c4b6a88fabaa60b57987753cc0e6a1ca5f1540a093af750dc442e22a2559"
+    },
+    {
+      "path": "hardware/cost/compare_candidates.py",
+      "bytes": 10633,
+      "sha256": "d466ae3a39e815896a1d55abc96465fc432120d48fa6f1fcd2d45a55ae8e11ed"
+    },
+    {
+      "path": "hardware/cost/compatibility.py",
+      "bytes": 9476,
+      "sha256": "f5964f2c161a5e4bac0fea4cffe8a07909c4ed6247922f24f969177a85697988"
+    },
+    {
+      "path": "hardware/cost/examples/bom.csv",
+      "bytes": 139,
+      "sha256": "e52fd9aebef42a69a077140c541d6f0e905681a37f3ecdc3fd69dd83c1bf06b4"
+    },
+    {
+      "path": "hardware/cost/examples/demo-bom.json",
+      "bytes": 1542,
+      "sha256": "9b7d52d56142af7f53a3fcc1a41661278ffc73c05d4067bd698c0a4bed24b795"
+    },
+    {
+      "path": "hardware/cost/examples/demo-quotes.json",
+      "bytes": 5172,
+      "sha256": "1eab27dfd9be2b801c8bb2e732b9711e185e66a094f7f09fd0b6f29f9be649e8"
+    },
+    {
+      "path": "hardware/cost/examples/mapping.json",
+      "bytes": 741,
+      "sha256": "3edc27629ef51b6e1e2021c1a98966e4f35d091989a2f964d7d87c30a9fd4700"
+    },
+    {
+      "path": "hardware/cost/normalize_bom.py",
+      "bytes": 4017,
+      "sha256": "0afd4cd1daea45a66a558c0c9185e7c2fd2391498423b6783a9d09deca5193fc"
+    },
+    {
+      "path": "hardware/cost/技术替代.md",
+      "bytes": 7435,
+      "sha256": "c9c0f7e1926d14355c6546a674ecd51bb09ad46278bb206a17ec4ba7b104d2ad"
+    },
+    {
       "path": "hardware/placement/GUIDE.md",
       "bytes": 7282,
       "sha256": "8cfe334ac06b7c7301437355d678d634620c778405db90f26bc4189486615e60"
@@ -915,8 +965,8 @@
     },
     {
       "path": "hardware/upstream-files.json",
-      "bytes": 14577,
-      "sha256": "36eab84ce87f94d3a7288b62c710977052ed6d4863add81aacfc599b68c8ff03"
+      "bytes": 19175,
+      "sha256": "a3c97532f9e9d865576179209c96559174dcfe71d7093fb3718f314d7da8678b"
     },
     {
       "path": "hardware/upstream/LICENSE",
@@ -1540,8 +1590,8 @@
     },
     {
       "path": "hardware/upstream/scripts/route_lint.py",
-      "bytes": 57005,
-      "sha256": "c89246e7b5dd578c6eb41de0099ac71d6643c27b575b6ffa436b9e716e4bf26b"
+      "bytes": 57177,
+      "sha256": "57fa20b526cd3ad83407b616be453d00cef2526549193241ec781c179df44c7f"
     },
     {
       "path": "hardware/upstream/scripts/route_principles.py",
@@ -1550,8 +1600,18 @@
     },
     {
       "path": "intake/GUIDE.md",
-      "bytes": 2165,
-      "sha256": "5cac8e63fd6bafafcedd246c09ca0f8482177f26bb7dbbc54eb06c70c8e284c4"
+      "bytes": 2392,
+      "sha256": "7ea65a769e4b2d945040096b233e58bd4b7139595fcea504ae76dfe6d47beb43"
+    },
+    {
+      "path": "intake/workflow.py",
+      "bytes": 23792,
+      "sha256": "88bf8eb3595cbd9115275f901d203404fb20498462f90db2b87efcf5050d24b0"
+    },
+    {
+      "path": "intake/统一工作流.md",
+      "bytes": 8133,
+      "sha256": "d4c2fb04b507f94f7b849bca51016d8556847db1e267d55991db81ea9c7c1e65"
     },
     {
       "path": "review/GUIDE.md",
@@ -1590,13 +1650,33 @@
     },
     {
       "path": "review/native_board.py",
-      "bytes": 7984,
-      "sha256": "c97fe848ee6edd03fdf33e824441e040ff1c4d0a8f4b5a7003c1ca56106b3a28"
+      "bytes": 18739,
+      "sha256": "36f40db8d632306f77e109e87fe1e8c7adc22b2c56376b26f1dcc791fa0aa744"
+    },
+    {
+      "path": "review/native_rule_evidence.py",
+      "bytes": 6220,
+      "sha256": "11bd7b7d740f38d56a0d9971f9fa99b029945893d57796f8c631dbd54830884e"
     },
     {
       "path": "review/reference_board.py",
-      "bytes": 9569,
-      "sha256": "0f1b66f394677de638687efa7ecf95262cb0578c36e93b8c84174dbfb0d03907"
+      "bytes": 10399,
+      "sha256": "06922d9edf669a144931f072d128007fc44e38099bb5a7fe937b8f15b2721305"
+    },
+    {
+      "path": "review/route_geometry.md",
+      "bytes": 2382,
+      "sha256": "702fa4f93aca4cb58fa881786f71d2d186723b84b9a107145caf03789980fbee"
+    },
+    {
+      "path": "review/route_geometry.py",
+      "bytes": 11716,
+      "sha256": "a65d4ce5844591c268509835256f1e7bdee70716c72b530e0cf00da29756a20a"
+    },
+    {
+      "path": "review/rule_change_gate.py",
+      "bytes": 11035,
+      "sha256": "4a24a17a5c48bd696412b83d8b8b234fd7c4b291b45b3b8040694f8c2f0aa443"
     },
     {
       "path": "review/signal_path.py",
@@ -1619,9 +1699,19 @@
       "sha256": "07f2cc8bc89d9bec7fe2da4c300aa57cc5747ee8489275adb25c2831e2d3f4b7"
     },
     {
+      "path": "review/原生规则与焊盘证据.md",
+      "bytes": 2640,
+      "sha256": "8a08a73cf4e00cc308eed42d2129067ad86be9ec575ba775a8e4ff127d7860de"
+    },
+    {
       "path": "review/差分与回流.md",
       "bytes": 6517,
       "sha256": "0d43355ec7ea42670b9b428518111a837bef4ec3f40e074d600d4453675c4ec5"
+    },
+    {
+      "path": "review/布局试布与验收.md",
+      "bytes": 6213,
+      "sha256": "f49be834156ba9349d0343fff67af299a17b872d992086c6a4f3edd7d5443872"
     },
     {
       "path": "review/布线收尾与网表清零.md",
@@ -1630,8 +1720,8 @@
     },
     {
       "path": "review/改板与续跑.md",
-      "bytes": 8182,
-      "sha256": "cda2584d6eecb59cb3bb6b122b705e7c6d8cc1f18e1909d4eade5050bfcbe442"
+      "bytes": 8364,
+      "sha256": "1d9abc123e930d7e1fd3d936c06b8b51b693088fff4d8575fd7a4bf173fae21f"
     },
     {
       "path": "review/通信接口走线.md",
@@ -1655,13 +1745,13 @@
     },
     {
       "path": "setup/install.ps1",
-      "bytes": 3139,
-      "sha256": "2e1e2365837de244c8aeae56b01a7924194494e5c3ca3a28ba74a237c470db3b"
+      "bytes": 3512,
+      "sha256": "209a68326174748c8f43638f3f109d54c6a36864cd766557c94f9813a2fa1413"
     },
     {
       "path": "setup/release.py",
-      "bytes": 2819,
-      "sha256": "2536d34842c2cd0cef9541af71cfb2f248dea817c1defbb972dfcf953b775878"
+      "bytes": 2837,
+      "sha256": "f8ac8857aea91a080315832c2d0c218911eb5149596d2c5ddbe9f750f12c53e2"
     },
     {
       "path": "setup/requirements.txt",
@@ -1670,13 +1760,13 @@
     },
     {
       "path": "setup/验证记录.md",
-      "bytes": 9093,
-      "sha256": "5a45a489f9f3c4cba2aa88cf4fea8ba270f5bda6f5c74e7ab5c1786462136d9f"
+      "bytes": 10776,
+      "sha256": "36bb28195c2c4f19502bfcd77851eb0e94be6e95a368f9dd44b90cdf34be0f05"
     },
     {
       "path": "simulation/GUIDE.md",
-      "bytes": 14979,
-      "sha256": "a9279d9052b6335480581f445c22be64d66e3db2b4261b47ff86a53bd4280124"
+      "bytes": 18042,
+      "sha256": "aedc9e75d6074987f36cd34d2b7c6d74a312494169a11d1ba9ee6f002437279c"
     },
     {
       "path": "simulation/copper.py",
@@ -1779,9 +1869,14 @@
       "sha256": "2b7d15fba4865100f58b379a1ee0d02da8406ccac8529c3c797e10eaf887713b"
     },
     {
+      "path": "simulation/validate_receipt.py",
+      "bytes": 10993,
+      "sha256": "0c5056e53e2b8c14e339dcbee94b5d8920e43200db7733dde26a7d351ce886bc"
+    },
+    {
       "path": "simulation/verify_post_pour.py",
-      "bytes": 2320,
-      "sha256": "8beb890325258dd8d7056f27551b2dfcf0e6c500e95e9d5fc763b662b4d2817f"
+      "bytes": 2649,
+      "sha256": "1f0e9b7a79303d0cc0b7135fe36e025c9b1dbcbf21d56f3e9b353b2ce9ab5411"
     },
     {
       "path": "simulation/并发供电与寄生.md",
@@ -1870,8 +1965,8 @@
     },
     {
       "path": "test/hardware/smoke.py",
-      "bytes": 5919,
-      "sha256": "fa6f7eb12488134e0f6f6368634d8e088d16e625993169671e49a167e1022988"
+      "bytes": 6238,
+      "sha256": "945821d0e3f54d2496a521bbbbfbed7a697132195f785d99287f04182a85f011"
     },
     {
       "path": "test/inspect_pours_smoke.py",
@@ -1882,6 +1977,11 @@
       "path": "test/interface_routes_smoke.py",
       "bytes": 4454,
       "sha256": "0067be902040798f209c0ee4cc3bc6ea1e38db9bff95fc66fd9d21947367204f"
+    },
+    {
+      "path": "test/native_rule_pad_smoke.py",
+      "bytes": 5374,
+      "sha256": "e4f676f6c417cbfc4dd765d6fc23157febb66b0789401fd2162da1160d17a13e"
     },
     {
       "path": "test/pcb_revision_smoke.py",
@@ -1904,9 +2004,24 @@
       "sha256": "8879cdb4c99c88d899e580efd04c4f5eafc9cb9a48cf8bae9d8091e5b6f1def6"
     },
     {
+      "path": "test/route_geometry_smoke.py",
+      "bytes": 2137,
+      "sha256": "60839fabc6be88413f7f53cbe3edb25b2edfca5a7438655a93c786089b0f6405"
+    },
+    {
+      "path": "test/rule_change_gate_smoke.py",
+      "bytes": 1885,
+      "sha256": "075bf4834bc201d1788a7a2122254f4eea89748b11164ba68f0ea1687fc47277"
+    },
+    {
       "path": "test/simulation_native_dc_smoke.py",
       "bytes": 3674,
       "sha256": "d261abb13c75ac390e6fbe8a332f773ed8ccff47ceb7b975e7876978d6f7a8c6"
+    },
+    {
+      "path": "test/simulation_receipt_smoke.py",
+      "bytes": 4548,
+      "sha256": "4ecd087367b0d932a4ed29f04f3274b58769647320f71ba0a36b701d0db2c212"
     },
     {
       "path": "test/simulation_smoke.py",
@@ -1914,9 +2029,24 @@
       "sha256": "5c8dc5daddec4012d66ffeeb71341babea0751ad9fc4edcb6798da64be90617c"
     },
     {
+      "path": "test/smoke_budget.py",
+      "bytes": 10426,
+      "sha256": "7045a2e40648c3e1b8be346530153cb3eff811844908bb9b61767e60c472d6cf"
+    },
+    {
+      "path": "test/smoke_compatibility.py",
+      "bytes": 4990,
+      "sha256": "3dfc6b02835403e9adb5369328c1f686e6162e914af550477bd966c97d6adfd1"
+    },
+    {
+      "path": "test/workflow_smoke.py",
+      "bytes": 5531,
+      "sha256": "81a5b40c98bd2b12192859a86d31aef3ce031a0cd5e373b65974281c98e984c7"
+    },
+    {
       "path": "安装与迁移.md",
       "bytes": 9408,
-      "sha256": "1044432ec4542ca049118c1e32e4f236c5eed2e7dbf973e208c19d0d401d2dbf"
+      "sha256": "addaa927f6157a3f533b6f2787df3313d36745c7b2a03c2707a34cdc988e7dc7"
     }
   ]
 }

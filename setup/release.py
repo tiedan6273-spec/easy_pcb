@@ -9,10 +9,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = "pcb-design-workbench"
-VERSION = "1.0.8"
+VERSION = "1.2.0"
 MANIFEST = "package-manifest.json"
 SKIP_DIRS = {".git", ".venv", "__pycache__", ".pytest_cache", "node_modules"}
-SKIP_FILES = {".DS_Store", "Thumbs.db", ".env"}
+SKIP_FILES = {".DS_Store", "Thumbs.db", ".env", ".gitattributes"}
 
 
 def payload():
