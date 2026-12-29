@@ -27,7 +27,10 @@ def verify(board, gerber, paired, board_only):
         mismatches = [k for k in keys
                       if str(receipt.get(k, "")).lower() != expected.get(k, expected["gerber_sha256"])]
         rows.append({"file": str(path), "checked": keys, "mismatches": mismatches})
-    return {**expected, "all_match": bool(rows) and all(not row["mismatches"] for row in rows), "results": rows}
+    matched = bool(rows) and all(not row["mismatches"] for row in rows)
+    return {**expected, "all_match": matched, "identity_match": matched,
+            "all_match_scope": "input_identity_only", "solver_status": "not_verified",
+            "whole_board_validated": False, "results": rows}
 
 
 if __name__ == "__main__":
@@ -36,6 +39,7 @@ if __name__ == "__main__":
     parser.add_argument("gerber", type=Path)
     parser.add_argument("--paired", type=Path, nargs="+", default=[], help="须有 board_sha256 和 gerber_sha256 或 cam_sha256，双字段均核对")
     parser.add_argument("--board-only", type=Path, nargs="+", default=[], help="仅从板源取几何的截面或 SPICE 工况")
+    parser.add_argument("--identity-only", action="store_true", help="仅检查文件身份，不证明真实求解")
     args = parser.parse_args()
     if not (args.paired or args.board_only):
         parser.error("请提供至少一份求解记录")
@@ -44,4 +48,4 @@ if __name__ == "__main__":
     except (OSError, ValueError) as error:
         parser.exit(2, f"{error}\n")
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    raise SystemExit(0 if result["all_match"] else 1)
+    raise SystemExit((0 if args.identity_only else 3) if result["all_match"] else 1)

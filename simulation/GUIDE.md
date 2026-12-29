@@ -20,8 +20,31 @@ python simulation/sample_sections.py --help
 对于铺铜后的整板仿真，先从重新打开的 PCB 导出 Gerber、镀通孔与非镀通孔钻带以及飞针表。用同一套坐标把铜形、回流端口、器件面别和热源配准。电磁模型写明激励幅值、频率、回路闭合与观察高度。热模型写明功率如何分到板上、环境和两面散热条件。粗细网格比较有助于识别对窄缝、接触面积敏感的结果。交付前可用下例核对求解记录登记的输入版本。配对记录接受 `gerber_sha256` 或 `cam_sha256`。已声明的所有制造哈希都要一致，仅标为 `--board-only` 也不会忽略矛盾的制造哈希。几何连通和温升需要分别求解。
 
 ```powershell
-python simulation/verify_post_pour.py board.epcb2 manufacturing.zip --paired thermal.json nearfield.json --board-only sections.json
+python simulation/verify_post_pour.py board.epcb2 manufacturing.zip --paired thermal.json nearfield.json --board-only sections.json --identity-only
 ```
+
+
+### 分清“版本一致”“局部复算”“设计指标”
+
+`verify_post_pour.py` **只核对输入身份**：旧 JSON 字段 `all_match` 保留；即使为真，`solver_status` 仍是 `not_verified`。没有显式 `--identity-only` 时，匹配也返回 3，不可作为仿真门禁。身份不符返回 1。旧工作流若仅需身份核对，应补 `--identity-only`。
+
+对以下两个受支持的局部问题才使用可复算回执，从可信本地程序重算，不执行回执里的网表或命令。示例中板图、参数文件和阈值文件由调用方独立指定，而不是相信结果包自己声明的输入：
+
+```powershell
+# rc.json = {"r_ohm":1,"c_f":0.0000022}；ngspice 通过 NGSPICE 或 PATH 找到。
+python simulation/validate_receipt.py run rc-step --board board.epcb2 --config rc.json --bundle new-rc-run
+python simulation/validate_receipt.py verify rc-step --board board.epcb2 --config rc.json --bundle new-rc-run --evidence-only
+
+# 单网、两个已核实的焊盘端子、单个温度/电流工况；大小范围和 SI 单位见 examples/native-dc.json。
+python simulation/validate_receipt.py run native-dc --board board.epcb2 --config dc.json --bundle new-dc-run
+python simulation/validate_receipt.py verify native-dc --board board.epcb2 --config dc.json --bundle new-dc-run --criteria design-limits.json
+```
+
+- `rc-step`：理想单位阶跃、无负载串阻/并电容，指标 `rise_10_90_s` 与 `final_v`。板 SHA 只绑定版本；元件取值、节点对应、输入负载及偏压等应另附来源。本脚本不从板图证明器件取值正确。核实进程、日志行数、源/输出电压列、采样窗、波形与解析解；缺波形、非有限值、求解中断、未收敛或输出被修改均不采信。
+- `native-dc`：重新从原生工程提取直线轨迹和普通通孔，用既有 SciPy 求解器重算，核对原始图元、端子配置、支路解和功率平衡；`r_ohm_20c`、`drop_v`、`loss_w`。锚点/层叠/铜厚由调用者独立核实。不包含同网覆铜的二维分流、焊盘扩散、元件内阻、其它回路及温升。
+- 判据示例：`{"model":"rc-step","basis":"本示例的解析 RC 容差，不是实板要求","metrics":{"rise_10_90_s":[0.0000048,0.0000049]}}`。正式判据应有设计来源与适用工况，不取自待验结果；只对列出的指标生效。证据检查不带阈值时 `design_status=not_evaluated`。独立阈值不符时 `local_criteria_failed`（退出 1）；所列阈值全满足时 `local_criteria_met`（退出 0）。错误、依赖变化、不支持、证据不足退出 2。所有结果均为 `whole_board_validated=false`。
+- 保存模型/脚本/依赖版本、板图与配置指纹、原始结果、日志、回执与独立判据。任何指纹变化需重跑；一份正确回执不等于硬件实测。含覆铜的整网压降、充电器闭环/切换、温升及场分布均不能用这两个局部算例签核。旧 `run.py` 与 `copper.py` 其它工况仍可使用，不自动升级为已验证。
+
 
 每次运行对应一个工况。每个参数可在同名 `models/*.cir` 文件开头的 `.param` 行查到。用重复的 `--set 名称=数值` 替换对应值，使用伏、安、欧、亨、法、秒等 SI 单位，数值支持科学计数法。温度参数单位为 °C。线束、探头和负载按实际项目取值，记录器件资料和工况依据。需要保存板本对应关系时可传入 `--board 原生板.epcb2` 记录 SHA-256。
 
