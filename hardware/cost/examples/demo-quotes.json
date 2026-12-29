@@ -1,0 +1,190 @@
+{
+  "schema": "pcb-cost/v1",
+  "currency": "CNY",
+  "budget_tax_basis": "excluded",
+  "part_tax_basis": "excluded",
+  "parts": [
+    {
+      "part": {
+        "channel": "JLC_PCBA",
+        "sku": "C-DEMO-A",
+        "manufacturer": "Fixture A",
+        "mpn": "DEMO-R-A",
+        "market": "CN",
+        "service": "economic",
+        "warehouse": "public_smt"
+      },
+      "currency": "CNY",
+      "source": {
+        "kind": "synthetic",
+        "ref": "fully synthetic fixture; no supplier quote",
+        "as_of_utc": "2026-12-29T03:30:00Z",
+        "observed_at_utc": "2026-12-29T03:30:00Z",
+        "channel": "JLC_PCBA",
+        "sku": "C-DEMO-A",
+        "market": "CN",
+        "service": "economic",
+        "warehouse": "public_smt"
+      },
+      "purchase": {
+        "moq": 100,
+        "order_multiple": 100,
+        "loss_fixed": 0,
+        "loss_percent": "2"
+      },
+      "tier_method": "all_units",
+      "tiers": [
+        {
+          "min_quantity": 100,
+          "unit_price": "0.08"
+        },
+        {
+          "min_quantity": 5000,
+          "unit_price": "0.06"
+        }
+      ],
+      "inventory": {
+        "channel": "JLC_PCBA",
+        "sku": "C-DEMO-A",
+        "market": "CN",
+        "service": "economic",
+        "warehouse": "public_smt",
+        "source": {
+          "kind": "synthetic",
+          "ref": "fully synthetic fixture; no supplier quote",
+          "as_of_utc": "2026-12-29T03:30:00Z",
+          "observed_at_utc": "2026-12-29T03:30:00Z",
+          "channel": "JLC_PCBA",
+          "sku": "C-DEMO-A",
+          "market": "CN",
+          "service": "economic",
+          "warehouse": "public_smt"
+        },
+        "available_qty": 100000,
+        "smt_available": true
+      },
+      "assembly_class": {
+        "value": "basic",
+        "source": {
+          "kind": "synthetic",
+          "ref": "fully synthetic fixture; no supplier quote",
+          "as_of_utc": "2026-12-29T03:30:00Z",
+          "observed_at_utc": "2026-12-29T03:30:00Z",
+          "channel": "JLC_PCBA",
+          "sku": "C-DEMO-A",
+          "market": "CN",
+          "service": "economic",
+          "warehouse": "public_smt"
+        }
+      }
+    }
+  ],
+  "fee_scenarios": [
+    {
+      "board_qty": 5,
+      "bom_fingerprint": "ca03d052168cc3cfd7630d07767eb60e0aa4f119b71cba6e7c880c4462e28b27",
+      "market": "CN",
+      "service": "economic",
+      "mode": "itemized",
+      "currency": "CNY",
+      "tax_treatment": "excluded",
+      "source": {
+        "kind": "synthetic",
+        "ref": "fully synthetic fixture; no supplier quote",
+        "as_of_utc": "2026-12-29T03:30:00Z",
+        "observed_at_utc": "2026-12-29T03:30:00Z"
+      },
+      "fees": [
+        {
+          "id": "pcb_fabrication",
+          "category": "pcb_fabrication",
+          "basis": "per_batch",
+          "rate": "0"
+        },
+        {
+          "id": "assembly_setup",
+          "category": "assembly_setup",
+          "basis": "per_batch",
+          "rate": "0"
+        },
+        {
+          "id": "stencil",
+          "category": "stencil",
+          "basis": "per_batch",
+          "rate": "0"
+        },
+        {
+          "id": "assembly_operation",
+          "category": "assembly_operation",
+          "basis": "per_batch",
+          "rate": "0"
+        },
+        {
+          "id": "feeder",
+          "category": "feeder",
+          "basis": "per_unique_extended",
+          "rate": "20"
+        },
+        {
+          "id": "other_factory",
+          "category": "other_factory",
+          "basis": "per_batch",
+          "rate": "0"
+        }
+      ]
+    },
+    {
+      "board_qty": 500,
+      "bom_fingerprint": "ca03d052168cc3cfd7630d07767eb60e0aa4f119b71cba6e7c880c4462e28b27",
+      "market": "CN",
+      "service": "economic",
+      "mode": "itemized",
+      "currency": "CNY",
+      "tax_treatment": "excluded",
+      "source": {
+        "kind": "synthetic",
+        "ref": "fully synthetic fixture; no supplier quote",
+        "as_of_utc": "2026-12-29T03:30:00Z",
+        "observed_at_utc": "2026-12-29T03:30:00Z"
+      },
+      "fees": [
+        {
+          "id": "pcb_fabrication",
+          "category": "pcb_fabrication",
+          "basis": "per_batch",
+          "rate": "0"
+        },
+        {
+          "id": "assembly_setup",
+          "category": "assembly_setup",
+          "basis": "per_batch",
+          "rate": "0"
+        },
+        {
+          "id": "stencil",
+          "category": "stencil",
+          "basis": "per_batch",
+          "rate": "0"
+        },
+        {
+          "id": "assembly_operation",
+          "category": "assembly_operation",
+          "basis": "per_batch",
+          "rate": "0"
+        },
+        {
+          "id": "feeder",
+          "category": "feeder",
+          "basis": "per_unique_extended",
+          "rate": "20"
+        },
+        {
+          "id": "other_factory",
+          "category": "other_factory",
+          "basis": "per_batch",
+          "rate": "0"
+        }
+      ]
+    }
+  ]
+}

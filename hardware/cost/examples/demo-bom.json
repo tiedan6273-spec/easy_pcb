@@ -1,0 +1,68 @@
+{
+  "schema": "pcb-cost/v1",
+  "currency": "CNY",
+  "budget": {
+    "scope": "pcba_factory",
+    "tax_basis": "excluded",
+    "per_board": "1",
+    "batch_limits": {
+      "500": "150"
+    }
+  },
+  "board": {
+    "board_id": "fictional-demo",
+    "variant": "A",
+    "revision": "v1"
+  },
+  "source_bom_sha256": "e52fd9aebef42a69a077140c541d6f0e905681a37f3ecdc3fd69dd83c1bf06b4",
+  "lines": [
+    {
+      "line_id": "BOM-1",
+      "refs": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "R9",
+        "R10"
+      ],
+      "qty_per_board": 10,
+      "fitted": true,
+      "assembly": "factory_smt",
+      "part": {
+        "channel": "JLC_PCBA",
+        "sku": "C-DEMO-A",
+        "manufacturer": "Fixture A",
+        "mpn": "DEMO-R-A",
+        "market": "CN",
+        "service": "economic",
+        "warehouse": "public_smt"
+      },
+      "joints_per_part": 2
+    },
+    {
+      "line_id": "BOM-2",
+      "refs": [
+        "R11"
+      ],
+      "qty_per_board": 1,
+      "fitted": false,
+      "assembly": "factory_smt",
+      "part": {
+        "channel": "JLC_PCBA",
+        "sku": "C-DEMO-A",
+        "manufacturer": "Fixture A",
+        "mpn": "DEMO-R-A",
+        "market": "CN",
+        "service": "economic",
+        "warehouse": "public_smt"
+      },
+      "joints_per_part": 2
+    }
+  ],
+  "limitations": "用户确认的列映射和装配版本；未独立核对原理图/PCB及物料身份"
+}

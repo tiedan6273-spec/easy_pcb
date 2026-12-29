@@ -1,0 +1,38 @@
+{
+  "columns": {
+    "refs": "refs",
+    "qty_per_board": "qty",
+    "fitted": "fit",
+    "part.mpn": "mpn",
+    "part.sku": "sku",
+    "part.manufacturer": "manufacturer"
+  },
+  "defaults": {
+    "assembly": "factory_smt",
+    "part.channel": "JLC_PCBA",
+    "part.market": "CN",
+    "part.service": "economic",
+    "part.warehouse": "public_smt",
+    "joints_per_part": 2
+  },
+  "fitted_values": [
+    "Y"
+  ],
+  "dnp_values": [
+    "N"
+  ],
+  "currency": "CNY",
+  "budget": {
+    "scope": "pcba_factory",
+    "tax_basis": "excluded",
+    "per_board": "1",
+    "batch_limits": {
+      "500": "150"
+    }
+  },
+  "board": {
+    "board_id": "fictional-demo",
+    "variant": "A",
+    "revision": "v1"
+  }
+}
