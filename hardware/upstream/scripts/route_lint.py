@@ -416,6 +416,8 @@ class Ctx:
 
 
 def merge_cons(cons):
+    if isinstance(cons,dict) and cons.get("native_rules_ready") is False:
+        raise ValueError("原生规则读回未校准，不能使用空约束执行布线验收")
     c = {"geometry": {"angles_deg": [0, 45, 90, 135], "angle_tol_um": 1, "min_seg": {"k_w": 1.0, "abs_mm": 0.15},
                       "fanout_k_w": 0.5, "jog_k_w": 2.0, "jitter_window_k_w": 5.0, "forbid_acute": True},
          "netclasses": {}, "nets": {}, "layers": [], "bundles": [], "exempt_zones": [], "board": {}}

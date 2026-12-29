@@ -121,8 +121,11 @@ def copper_section(board, spec):
 
 def native_constraints(board):
     nets, pairs, members = {}, [], defaultdict(dict)
+    blocked = {}
     for net, v in board.nets.items():
         r = board.rule(net)
+        if r["rule_status"] in ("blocked", "unknown_net"):
+            blocked[net] = r["unverified_observed_layer_ids"]
         if r["pair"]:
             pol = r["polarity"].lower()
             if pol in members[r["pair"]]:
@@ -145,7 +148,10 @@ def native_constraints(board):
     selected = {(typ, name) for entry in nets.values() for selector in entry["native_rule"]["selectors"].values()
                 for typ, name in selector.items()}
     rules = {f"{kind}/{name}": board.rules[kind, name]["ruleContext"] for kind, name in selected if (kind, name) in board.rules}
-    return {"nets": nets, "pairs": pairs, "native_rules": rules, "native_layer_ids": board.order, "board_sha256": board.sha}
+    return {"nets": nets, "pairs": pairs, "native_rules": rules, "native_layer_ids": board.order, "board_sha256": board.sha,
+            "native_rules_ready": not blocked and any(r["min_width_by_layer"] for r in nets.values()),
+            "unverified_observed_rule_layers": blocked,
+            "scope": "校准后的已布层线宽；非完整 DRC"}
 
 
 def report(board, config):
@@ -171,12 +177,17 @@ def main():
     cli.add_argument("config", type=Path)
     cli.add_argument("--out", type=Path, required=True)
     cli.add_argument("--rules-out", type=Path, help="另存供 route_lint.py --constraints 读取的工程规则")
+    cli.add_argument("--unit-evidence", type=Path, help="同版原生编辑器规则单位只读校准 JSON")
     args = cli.parse_args()
     cfg = json.loads(args.config.read_text(encoding="utf-8-sig"))
-    board = Board(args.board, cfg.get("board_uuid"))
+    evidence = json.loads(args.unit_evidence.read_text(encoding="utf-8-sig")) if args.unit_evidence else None
+    board = Board(args.board, cfg.get("board_uuid"), evidence)
     outputs = [(args.out, report(board, cfg))]
     if args.rules_out:
-        outputs.append((args.rules_out, native_constraints(board)))
+        constraints = native_constraints(board)
+        if not constraints["native_rules_ready"]:
+            cli.error("规则单位或所用层规则尚未校准。请先运行 native_board.py 审计，不输出可用于布线判定的空规则")
+        outputs.append((args.rules_out, constraints))
     paths = [p.resolve() for p, _ in outputs]
     if len(set(paths)) != len(paths) or any(p.exists() for p in paths):
         cli.error("请为各项指定不同的新 JSON 文件")

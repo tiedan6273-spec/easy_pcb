@@ -132,5 +132,70 @@
   },
   "source_renames": {
     "UPSTREAM.md": "SKILL.md"
+  },
+  "local_patches": {
+    "scripts/route_lint.py": {
+      "upstream_sha256": "137c4ed53ce567e81d1f97b9bc8ecce4955e65f4ddab39d80bc6f79e7ecb7930",
+      "prior_repo_commit": "ad4c70fd6dc3609bc258adb950667f4e2ca7cd9b",
+      "prior_packaged_sha256": "c89246e7b5dd578c6eb41de0099ac71d6643c27b575b6ffa436b9e716e4bf26b",
+      "packaged_sha256": "57fa20b526cd3ad83407b616be453d00cef2526549193241ec781c179df44c7f",
+      "reason": "Previously published board routing / copper/thermal analysis changes; current release also rejects uncalibrated native rules"
+    },
+    "assets/layout-verifier.html": {
+      "upstream_sha256": "fc5e3ecfb02ba8686ed8abde1120ee81746f2217dfbce253e3bc1a33d1e13c71",
+      "prior_repo_commit": "ad4c70fd6dc3609bc258adb950667f4e2ca7cd9b",
+      "prior_packaged_sha256": "9650d747bcf140d053151a506c2dc8869563b8d60fe7cd44d3b24968695f3bac",
+      "packaged_sha256": "9650d747bcf140d053151a506c2dc8869563b8d60fe7cd44d3b24968695f3bac",
+      "reason": "Previously published board routing / copper/thermal analysis changes"
+    },
+    "assets/layout-verifier/src/js/analysis.js": {
+      "upstream_sha256": "0a899892d0f28605846b6ec945c52750be006ff23c8d0d2a2d7e61d1cc135d40",
+      "prior_repo_commit": "ad4c70fd6dc3609bc258adb950667f4e2ca7cd9b",
+      "prior_packaged_sha256": "e14c5d71991b40921d946288b3905955ba22ff087df50d02351b42487bc4d353",
+      "packaged_sha256": "e14c5d71991b40921d946288b3905955ba22ff087df50d02351b42487bc4d353",
+      "reason": "Previously published board routing / copper/thermal analysis changes"
+    },
+    "assets/layout-verifier/src/js/app.js": {
+      "upstream_sha256": "df6da714895cf1a208c8b525abfca5c6f1485b3c18ee84e0d95a770f61cd0461",
+      "prior_repo_commit": "ad4c70fd6dc3609bc258adb950667f4e2ca7cd9b",
+      "prior_packaged_sha256": "d8b2eacdaf5f996bc460736a13faaca4ec504560bd108e7b4a19060d7cf7be76",
+      "packaged_sha256": "d8b2eacdaf5f996bc460736a13faaca4ec504560bd108e7b4a19060d7cf7be76",
+      "reason": "Previously published board routing / copper/thermal analysis changes"
+    },
+    "assets/layout-verifier/src/js/constants.js": {
+      "upstream_sha256": "f96bdb81ad14d2df91d0b550a46d712bdc028136f0f282f95911207aea787bac",
+      "prior_repo_commit": "ad4c70fd6dc3609bc258adb950667f4e2ca7cd9b",
+      "prior_packaged_sha256": "1f4092abdc112c153a7c1a8c6666903a0eb502918bfd672859708f14c75d590c",
+      "packaged_sha256": "1f4092abdc112c153a7c1a8c6666903a0eb502918bfd672859708f14c75d590c",
+      "reason": "Previously published board routing / copper/thermal analysis changes"
+    },
+    "assets/layout-verifier/src/js/copper.js": {
+      "upstream_sha256": "7ae9f91b2825413312f09631657ddb6c9c6d18c82423d21feb81e1e2026b49c4",
+      "prior_repo_commit": "ad4c70fd6dc3609bc258adb950667f4e2ca7cd9b",
+      "prior_packaged_sha256": "e2191e92473c61c5483f35671c4a8222d379d539f0406ccecae667d79d01d255",
+      "packaged_sha256": "e2191e92473c61c5483f35671c4a8222d379d539f0406ccecae667d79d01d255",
+      "reason": "Previously published board routing / copper/thermal analysis changes"
+    },
+    "assets/layout-verifier/src/js/thermal.js": {
+      "upstream_sha256": "230c0b38091d750785393776b9fc094ff63223abeb54ff08b3f8fe9f662ce52c",
+      "prior_repo_commit": "ad4c70fd6dc3609bc258adb950667f4e2ca7cd9b",
+      "prior_packaged_sha256": "b958d724fdce3375890b0c9414ad0933395f29c67d0596f5775997125ee603d3",
+      "packaged_sha256": "b958d724fdce3375890b0c9414ad0933395f29c67d0596f5775997125ee603d3",
+      "reason": "Previously published board routing / copper/thermal analysis changes"
+    },
+    "assets/layout-verifier/src/js/vmodel.js": {
+      "upstream_sha256": "b417f387a074cf0871169df481f33b604e347cc6e1c46856fd9f2c0afb6579bc",
+      "prior_repo_commit": "ad4c70fd6dc3609bc258adb950667f4e2ca7cd9b",
+      "prior_packaged_sha256": "b56e030f2f80e69f495929f8d5f3ebe76be91d77df2bdb9fce51f34882fed61f",
+      "packaged_sha256": "b56e030f2f80e69f495929f8d5f3ebe76be91d77df2bdb9fce51f34882fed61f",
+      "reason": "Previously published board routing / copper/thermal analysis changes"
+    },
+    "scripts/route_principles.py": {
+      "upstream_sha256": "f19dd4de358f8c39ac1d284555f85bebd2e68fd3c05b8a24d09c475bc4c748dc",
+      "prior_repo_commit": "ad4c70fd6dc3609bc258adb950667f4e2ca7cd9b",
+      "prior_packaged_sha256": "626334eac4ff35a5dcb26fd3fac084b584d8bc45fcb8520156f31fc4b54e829b",
+      "packaged_sha256": "626334eac4ff35a5dcb26fd3fac084b584d8bc45fcb8520156f31fc4b54e829b",
+      "reason": "Previously published board routing / copper/thermal analysis changes"
+    }
   }
 }

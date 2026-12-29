@@ -30,8 +30,14 @@ def load(path):
 
 def main():
     manifest = load(ROOT / "hardware/upstream-files.json")
+    patches = manifest.get("local_patches", {})
+    assert set(patches).issubset(manifest["files"])
     for relative, sha in manifest["files"].items():
-        assert hashlib.sha256((UP / relative).read_bytes()).hexdigest() == sha, relative
+        patch = patches.get(relative)
+        if patch is not None:
+            assert patch["upstream_sha256"] == sha and patch.get("reason"), relative
+        expected = patch["packaged_sha256"] if patch else sha
+        assert hashlib.sha256((UP / relative).read_bytes()).hexdigest() == expected, relative
     with ZipFile(next((UP / "eext/lpiot-routing-check/release").glob("*.eext"))) as bundle:
         assert bundle.testzip() is None
         assert json.loads(bundle.read("extension.json"))["version"] == "0.1.0"
